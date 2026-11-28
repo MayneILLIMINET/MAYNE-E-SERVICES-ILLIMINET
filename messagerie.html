@@ -69,8 +69,7 @@ input,textarea,button{font-family:var(--wa-font)}
 .input-bottom{display:flex;align-items:center;justify-content:space-between;gap:6px;padding-top:2px}.sugg{background:var(--bg3);border:none;color:var(--text2);font-size:13.5px;font-weight:600;padding:7px 12px;border-radius:999px;cursor:pointer}.mini{background:transparent;border:none;font-size:22px;cursor:pointer;color:var(--text2);padding:4px 6px}
 .mic-btn{width:52px;height:52px;border-radius:50%;background:var(--green2);color:#fff;border:none;font-size:22px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.25);touch-action:none;user-select:none;-webkit-user-select:none}.mic-btn.rec{background:#FF3B30}.send-btn{width:52px;height:52px;border-radius:50%;background:var(--green2);color:#fff;border:none;font-size:19px;cursor:pointer;flex-shrink:0;display:none;align-items:center;justify-content:center}
 .lock-hint{position:absolute;right:8px;bottom:74px;background:#111B21;color:#fff;font-size:12px;font-weight:700;padding:8px 12px;border-radius:999px;display:none;z-index:30}.lock-hint.show{display:block}
-.rec-box{display:none;flex:1;background:var(--input);border-radius:999px;padding:10px 10px 10px 16px;align-items:center;gap:8px;min-height:72px;max-width:100%;overflow:hidden;box-shadow:var(--shadow);border:2px solid transparent}.rec-box.show{display:flex;border-color:#25D366}.rec-box.locked{border-color:#25D366}.rec-box.cancel-mode{background:#3a1111!important;border-color:#FF3B30!important}.rec-main{display:flex;align-items:center;gap:10px;flex:1 1 0;min-width:0}.rec-box.paused{border-color:#FFB800!important;animation:yellowBoxBlink 1s infinite}.rec-box.paused .rec-dot{background:#FFB800;box-shadow:0 0 0 4px rgba(255,184,0,.25);animation:none}.rec-box.paused .rec-time{color:#FFB800}.rec-box.preview-mode .rec-main{display:none!important}.rec-time{font-weight:800;font-size:15px;min-width:56px;display:flex;gap:6px;align-items:center;flex-shrink:0}.rec-dot{width:10px;height:10px;border-radius:50%;background:#25D366;flex-shrink:0;animation:recBlink 1s infinite}@keyframes recBlink{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.75)}}@keyframes greenBlink{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(37,211,102,.55)}50%{opacity:.75;box-shadow:0 0 0 6px rgba(37,211,102,0)}}@keyframes yellowBlink{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(255,184,0,.6)}50%{opacity:.6;box-shadow:0 0 0 7px rgba(255,184,0,0)}}@keyframes yellowBoxBlink{0%,100%{border-color:#FFB800}50%{border-color:rgba(255,184,0,.35)}}.rec-wave{flex:1;display:flex;gap:2px;height:26px;align-items:center;min-width:0;overflow:hidden}.rec-wave span{width:3px;background:var(--text2);border-radius:99px;display:block;flex-shrink:0}.rec-preview{display:none;align-items:center;gap:8px;flex:1 1 0;min-width:0}.rec-preview.show{display:flex}.rec-box.preview-mode .rec-preview{display:flex!important}.rec-actions{display:flex;align-items:center;gap:6px;flex-shrink:0;margin-left:2px}.rec-pause{height:52px;min-width:96px;padding:0 14px;border-radius:999px;background:#25D366;color:#fff;border:2px solid #25D366;font-size:13px;font-weight:800;cursor:pointer;flex-shrink:0;white-space:nowrap;animation:greenBlink 1.1s infinite}.rec-pause.paused-state{background:#FFB800!important;color:#111!important;border-color:#FFB800!important;animation:yellowBlink .9s infinite!important}.rec-trash{width:52px;height:52px;border-radius:50%;background:#FF3B30!important;border:2px solid #FF3B30;color:#fff;font-size:20px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center}.rec-listen{display:none;height:44px;padding:0 14px;border-radius:999px;background:#fff;color:#111;border:2px solid #111;font-size:13px;font-weight:800;cursor:pointer;flex-shrink:0;align-items:center;gap:6px;white-space:nowrap}.rec-listen.playing{background:#111;color:#fff}.rec-box.paused .rec-listen{display:flex}.rec-box.paused .rec-wave{display:none!important}.rec-send{width:56px;height:56px;border-radius:50%;background:var(--green2);color:#fff;border:none;font-size:19px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 2px 8px rgba(0,0,0,.25)}.rec-trash{width:40px;height:44px;border-radius:50%;background:transparent;border:none;color:var(--text2);font-size:19px;cursor:pointer;flex-shrink:0}.rec-send{width:48px;height:48px;border-radius:50%;background:var(--green2);color:#fff;border:none;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 2px 8px rgba(0,0,0,.25)}
-.sticker-panel{display:none;background:var(--bg2);border-top:1px solid var(--border);padding:10px;max-height:240px;overflow-y:auto}.sticker-panel.show{display:block}.sticker-tabs{display:flex;gap:6px;margin-bottom:10px;overflow-x:auto}.sticker-tab{background:var(--bg3);border:none;color:var(--text2);padding:7px 12px;border-radius:999px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}.sticker-tab.active{background:var(--green2);color:#fff}.sticker-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.sticker-item{font-size:44px;text-align:center;cursor:pointer;padding:8px;border-radius:14px;background:var(--bg3)}
+.rec-box{display:none;flex:1;background:var(--input);border-radius:999px;padding:10px 10px 10px 16px;align-items:center;gap:8px;min-height:72px;max-width:100%;overflow:hidden;box-shadow:var(--shadow);border:2px solid transparent}.rec-box.show{display:flex;border-color:#25D366}.rec-box.locked{border-color:#25D366}.rec-box.cancel-mode{background:#3a1111!important;border-color:#FF3B30!important}.rec-main{display:flex;align-items:center;gap:10px;flex:1 1 0;min-width:0}.rec-box.paused{border-color:#FFB800!important;animation:yellowBoxBlink 1s infinite}.rec-box.paused .rec-main{display:none!important}.rec-box.paused .rec-dot{background:#FFB800;box-shadow:0 0 0 4px rgba(255,184,0,.25);animation:none}.rec-box.paused .rec-time{color:#FFB800}.rec-time{font-weight:800;font-size:15px;min-width:56px;display:flex;gap:6px;align-items:center;flex-shrink:0}.rec-dot{width:10px;height:10px;border-radius:50%;background:#25D366;flex-shrink:0;animation:recBlink 1s infinite}@keyframes recBlink{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.75)}}@keyframes greenBlink{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(37,211,102,.55)}50%{opacity:.75;box-shadow:0 0 0 6px rgba(37,211,102,0)}}@keyframes yellowBlink{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(255,184,0,.6)}50%{opacity:.6;box-shadow:0 0 0 7px rgba(255,184,0,0)}}@keyframes yellowBoxBlink{0%,100%{border-color:#FFB800}50%{border-color:rgba(255,184,0,.35)}}.rec-wave{flex:1;display:flex;gap:2px;height:26px;align-items:center;min-width:0;overflow:hidden}.rec-wave span{width:3px;background:var(--text2);border-radius:99px;display:block;flex-shrink:0}.rec-preview{display:none;align-items:center;gap:6px;flex:1 1 0;min-width:0}.rec-preview.show{display:flex}.rec-box.paused .rec-preview{display:flex!important}.rec-actions{display:flex;align-items:center;gap:6px;flex-shrink:0;margin-left:2px}.rec-pause{height:52px;min-width:96px;padding:0 14px;border-radius:999px;background:#25D366;color:#fff;border:2px solid #25D366;font-size:13px;font-weight:800;cursor:pointer;flex-shrink:0;white-space:nowrap;animation:greenBlink 1.1s infinite}.rec-box.paused .rec-pause{background:#FFB800!important;color:#111!important;border-color:#FFB800!important;animation:yellowBlink .9s infinite!important}.rec-trash{width:52px;height:52px;border-radius:50%;background:#FF3B30!important;border:2px solid #FF3B30;color:#fff;font-size:20px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center}.rec-send{width:56px;height:56px;border-radius:50%;background:var(--green2);color:#fff;border:none;font-size:19px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 2px 8px rgba(0,0,0,.25)}.sticker-panel{display:none;background:var(--bg2);border-top:1px solid var(--border);padding:10px;max-height:240px;overflow-y:auto}.sticker-panel.show{display:block}.sticker-tabs{display:flex;gap:6px;margin-bottom:10px;overflow-x:auto}.sticker-tab{background:var(--bg3);border:none;color:var(--text2);padding:7px 12px;border-radius:999px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}.sticker-tab.active{background:var(--green2);color:#fff}.sticker-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.sticker-item{font-size:44px;text-align:center;cursor:pointer;padding:8px;border-radius:14px;background:var(--bg3)}
 .bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:900px;background:#000;display:grid;grid-template-columns:repeat(5,1fr);padding:8px 4px calc(8px + env(safe-area-inset-bottom));z-index:100}.nav-item{background:none;border:none;color:#8696A0;cursor:pointer;text-align:center;font-size:9px;font-weight:800;padding:4px 2px}.nav-item.active{color:#FF5000}.nav-item .ico{font-size:20px;display:block}
 .feed.chat-mode{padding-bottom:0}.chat-wrap{padding-bottom:0}
 body.chat-open .bottom-nav{display:none!important}
@@ -255,13 +254,13 @@ function sendSticker(emoji){ if(!window.currentConvId) return; const otherId=win
 let _lastPickChat=0;
 function pickImageChat(){ const now=Date.now(); if(now-_lastPickChat<1200) return; _lastPickChat=now; if(window.AppInventor) sendToApp('PICK_CHAT'); else { const el=document.getElementById('file-picker'); if(el){ el.value=''; el.click(); } } }
 let _uploadingImage=false;
+async let _uploadingImage=false;
 async function onFilePicked(e){
   const input=e.target;
   const f=input.files && input.files[0];
   if(!f || !window.currentConvId){ input.value=''; return; }
   if(_uploadingImage){ input.value=''; return; }
   _uploadingImage=true;
-  input.value='';
   try{
     const url=await uploadImageToCloudinary(f);
     const otherId=window.currentConvId.split('_').find(id=>id!==currentUserId);
@@ -269,9 +268,7 @@ async function onFilePicked(e){
     pushJS(otherId,'Photo - '+document.getElementById('user-name').innerText,'Vous avez recu une photo'); notifySent();
   }catch(err){ alert('Photo echouee : '+err.message); }
   finally{ _uploadingImage=false; input.value=''; }
-}
-// ===== TABS / RECHERCHE / LISTE =====
-function switchTab(tab){ if(window.currentConvId){ const tt=tab; retourListe(); setTimeout(()=>switchTab(tt),80); return; } currentTab=tab; document.getElementById('tab-discussions').classList.toggle('active',tab==='discussions'); document.getElementById('tab-actus').classList.toggle('active',tab==='actus'); const search=document.getElementById('search-zone'); const feed=document.getElementById('messagerie-feed'); const actus=document.getElementById('actus-feed'); const fabs=document.getElementById('actus-fabs'); if(tab==='discussions'){ search.style.display='block'; feed.style.display='flex'; actus.classList.remove('show'); fabs.classList.remove('show'); if(!window.currentConvId) chargerMessagerie(); } else { search.style.display='none'; feed.style.display='none'; actus.classList.add('show'); fabs.classList.add('show'); loadStatus(); } }
+}function switchTab(tab){ if(window.currentConvId){ const tt=tab; retourListe(); setTimeout(()=>switchTab(tt),80); return; } currentTab=tab; document.getElementById('tab-discussions').classList.toggle('active',tab==='discussions'); document.getElementById('tab-actus').classList.toggle('active',tab==='actus'); const search=document.getElementById('search-zone'); const feed=document.getElementById('messagerie-feed'); const actus=document.getElementById('actus-feed'); const fabs=document.getElementById('actus-fabs'); if(tab==='discussions'){ search.style.display='block'; feed.style.display='flex'; actus.classList.remove('show'); fabs.classList.remove('show'); if(!window.currentConvId) chargerMessagerie(); } else { search.style.display='none'; feed.style.display='none'; actus.classList.add('show'); fabs.classList.add('show'); loadStatus(); } }
 function rechercherUtilisateur(){ const q=document.getElementById('recherche-user-input').value.trim().toLowerCase(); const zone=document.getElementById('resultats-recherche'); if(!q){ zone.style.display='none'; return; } database.ref('clients').once('value').then(s=>{ let h='',c=0; s.forEach(ch=>{ const cid=ch.key; const nom=ch.val().nom||''; const photo=getUserPhoto(ch.val()||{}); if(cid===currentUserId) return; if(nom.toLowerCase().includes(q)||cid.includes(q)){ c++; h+='<div class="s-item" onclick="selectionnerUserPourChat(\''+cid+'\',\''+nom.replace(/\'/g,"\\'")+'\')"><div class="av" style="width:36px;height:36px;font-size:13px">'+avatarHtml(nom,photo)+'</div><div>'+nom+'<br><small style="color:#8696a0">'+formatPhone(cid)+'</small></div></div>'; } }); zone.innerHTML=c?h:'<div style="padding:12px;color:#8696a0">Aucun utilisateur</div>'; zone.style.display='block'; }); }
 function selectionnerUserPourChat(cid,nom){ document.getElementById('recherche-user-input').value=''; document.getElementById('resultats-recherche').style.display='none'; ouvrirConversation([currentUserId,cid].sort().join('_'),nom); }
 function chargerMessagerie(){
@@ -286,7 +283,7 @@ function ouvrirConversation(convId,nom){
   database.ref('conversations').off(); _listening=false; window.currentConvId=convId; replyTo=null; exitSelection(); _msgCache={};
   const feed=document.getElementById('messagerie-feed'); document.getElementById('search-zone').style.display='none'; feed.classList.add('chat-mode');
   const otherId=convId.split('_').find(id=>id!==currentUserId); window.currentOtherId=otherId; window.currentOtherName=nom;
-  feed.innerHTML='<div class="chat-wrap"><div class="chat-top" id="chat-top-bar"><span onclick="retourListe()" style="font-size:24px;cursor:pointer">←</span><div class="chat-top-av" id="chat-top-avatar" onclick="openProfile(\''+otherId+'\',\''+esc(nom)+'\')">'+nom.substring(0,2).toUpperCase()+'</div><div class="chat-top-info" onclick="openProfile(\''+otherId+'\',\''+esc(nom)+'\')"><b>'+nom+'</b><div id="typing-indicator" style="font-size:11px;display:none;color:#128C7E">en train d\'ecrire...</div><div id="online-text" style="font-size:11px;opacity:.7">hors ligne</div><div id="rec-indicator" style="font-size:11px;display:none;color:#FF3B30">● enregistre...</div></div><span style="font-size:20px;cursor:pointer" onclick="lancerAppel(\''+convId+'\')">📞</span><span style="font-size:20px;cursor:pointer" onclick="openChatMenu()">⋮</span></div><div class="select-bar" id="select-bar"><span onclick="exitSelection()" style="cursor:pointer;font-size:18px;flex-shrink:0">✕</span><span id="select-count" style="flex-shrink:0">0 selectionne(s)</span><button onclick="toggleSelectAll()">☑️ Tout</button><button id="select-reply-btn" onclick="replyToSelected()">↩️</button><button onclick="starSelected()">⭐</button><button id="select-copy-btn" onclick="copySelected()">📋 Copier</button><button id="select-edit-btn" onclick="openEditModal()" style="display:none" class="edit">✏️ Modifier</button><button onclick="openFwdModal()">➡️</button><button class="del" onclick="openDeleteModal()">🗑️ Supprimer</button></div><div class="select-hint" id="select-hint" style="display:none"></div><div class="chat-scroll" id="chat-scroll"></div><div class="chat-input"><div class="lock-hint" id="lock-hint"></div><div class="input-box" id="input-box"><div class="reply-prev" id="reply-preview"></div><input id="msg-input" placeholder="Message" oninput="onInputChange(this,\''+convId+'\')" onkeypress="if(event.key===\'Enter\')envoyerDirect(\''+convId+'\')"><div class="input-bottom"><button class="sugg" type="button" onclick="document.getElementById(\'msg-input\').value+=\'Bonjour \';onInputChange(document.getElementById(\'msg-input\'),\''+convId+'\')">Suggestions</button><div style="display:flex;gap:2px"><button class="mini" type="button" onclick="toggleStickers()">😊</button><button class="mini" type="button" onclick="pickImageChat()">📎</button><button class="mini" type="button" onclick="pickImageChat()">📷</button></div></div></div><div class="rec-box" id="rec-box"><div id="rec-main" class="rec-main"><span class="rec-time"><span class="rec-dot"></span><span id="rec-time">0:00</span></span><div class="rec-wave" id="rec-wave"></div><button class="rec-listen" id="rec-listen-btn" onclick="toggleListenPause()">👂 Écouter</button></div><div class="rec-preview" id="rec-preview"><button class="rec-pause" id="preview-play" onclick="togglePreview()" style="min-width:36px;width:36px;height:36px;padding:0">▶️</button><div id="preview-wave" style="flex:1;display:flex;gap:2px;align-items:center;min-width:0;overflow:hidden"></div><span id="preview-time" style="font-size:12px;flex-shrink:0;white-space:nowrap">0:00 / 0:00</span></div><div class="rec-actions"><button class="rec-pause" id="rec-pause-btn" onclick="toggleRecPause()">Pause</button><button class="rec-trash" onclick="onRecTrash()">🗑️</button><button class="rec-send" id="rec-send-btn" onclick="stopAndSendRecording()">➤</button></div></div><button class="mic-btn" id="btn-rec">🎙️</button><button class="send-btn" id="btn-send" onclick="envoyerDirect(\''+convId+'\')">➤</button></div><div class="sticker-panel" id="sticker-panel"><div class="sticker-tabs" id="sticker-tabs"></div><div class="sticker-grid" id="sticker-grid"></div></div></div>';
+  feed.innerHTML='<div class="chat-wrap"><div class="chat-top" id="chat-top-bar"><span onclick="retourListe()" style="font-size:24px;cursor:pointer">←</span><div class="chat-top-av" id="chat-top-avatar" onclick="openProfile(\''+otherId+'\',\''+esc(nom)+'\')">'+nom.substring(0,2).toUpperCase()+'</div><div class="chat-top-info" onclick="openProfile(\''+otherId+'\',\''+esc(nom)+'\')"><b>'+nom+'</b><div id="typing-indicator" style="font-size:11px;display:none;color:#128C7E">en train d\'ecrire...</div><div id="online-text" style="font-size:11px;opacity:.7">hors ligne</div><div id="rec-indicator" style="font-size:11px;display:none;color:#FF3B30">● enregistre...</div></div><span style="font-size:20px;cursor:pointer" onclick="lancerAppel(\''+convId+'\')">📞</span><span style="font-size:20px;cursor:pointer" onclick="openChatMenu()">⋮</span></div><div class="select-bar" id="select-bar"><span onclick="exitSelection()" style="cursor:pointer;font-size:18px;flex-shrink:0">✕</span><span id="select-count" style="flex-shrink:0">0 selectionne(s)</span><button onclick="toggleSelectAll()">☑️ Tout</button><button id="select-reply-btn" onclick="replyToSelected()">↩️</button><button onclick="starSelected()">⭐</button><button id="select-copy-btn" onclick="copySelected()">📋 Copier</button><button id="select-edit-btn" onclick="openEditModal()" style="display:none" class="edit">✏️ Modifier</button><button onclick="openFwdModal()">➡️</button><button class="del" onclick="openDeleteModal()">🗑️ Supprimer</button></div><div class="select-hint" id="select-hint" style="display:none"></div><div class="chat-scroll" id="chat-scroll"></div><div class="chat-input"><div class="lock-hint" id="lock-hint"></div><div class="input-box" id="input-box"><div class="reply-prev" id="reply-preview"></div><input id="msg-input" placeholder="Message" oninput="onInputChange(this,\''+convId+'\')" onkeypress="if(event.key===\'Enter\')envoyerDirect(\''+convId+'\')"><div class="input-bottom"><button class="sugg" type="button" onclick="document.getElementById(\'msg-input\').value+=\'Bonjour \';onInputChange(document.getElementById(\'msg-input\'),\''+convId+'\')">Suggestions</button><div style="display:flex;gap:2px"><button class="mini" type="button" onclick="toggleStickers()">😊</button><button class="mini" type="button" onclick="pickImageChat()">📎</button><button class="mini" type="button" onclick="pickImageChat()">📷</button></div></div></div><div class="rec-box" id="rec-box"><div id="rec-main" class="rec-main"><span class="rec-time"><span class="rec-dot"></span><span id="rec-time">0:00</span></span><div class="rec-wave" id="rec-wave"></div></div><div class="rec-preview" id="rec-preview"><button class="rec-pause" id="preview-play" onclick="togglePreview()" style="min-width:36px;width:36px;height:36px;padding:0">▶️</button><div id="preview-wave" style="flex:1;display:flex;gap:2px;align-items:center;min-width:0;overflow:hidden"></div><span id="preview-time" style="font-size:12px;flex-shrink:0;white-space:nowrap">0:00 / 0:00</span></div><div class="rec-actions"><button class="rec-pause" id="rec-pause-btn" onclick="toggleRecPause()">Pause</button><button class="rec-trash" onclick="onRecTrash()">🗑️</button><button class="rec-send" id="rec-send-btn" onclick="stopAndSendRecording()">➤</button></div></div><button class="mic-btn" id="btn-rec">🎙️</button><button class="send-btn" id="btn-send" onclick="envoyerDirect(\''+convId+'\')">➤</button></div><div class="sticker-panel" id="sticker-panel"><div class="sticker-tabs" id="sticker-tabs"></div><div class="sticker-grid" id="sticker-grid"></div></div></div>';
   const tabs=document.getElementById('sticker-tabs'); if(tabs) tabs.innerHTML=Object.keys(STICKERS).map(k=>'<button class="sticker-tab" data-cat="'+k+'" onclick="renderStickers(\''+k+'\')">'+k+'</button>').join('');
   initMicSwipe(); initSwipe();
   database.ref('clients/'+otherId).once('value').then(s=>{ const photo=getUserPhoto(s.val()||{}); const av=document.getElementById('chat-top-avatar'); if(av&&photo) av.innerHTML='<img src="'+getThumb(photo,200)+'">'; });
@@ -374,8 +371,7 @@ function startRecording(){
   const rb0=document.getElementById('rec-box'); if(rb0) rb0.classList.remove('paused');
   const mic=document.getElementById('btn-rec'); if(mic){ mic.classList.add('rec'); mic.style.display='flex'; }
   const hint=document.getElementById('lock-hint'); if(hint){ hint.textContent='Glisser a gauche pour annuler - Glisser vers le haut pour verrouiller'; hint.classList.add('show'); }
-  const pb=document.getElementById('rec-pause-btn'); if(pb){ pb.textContent='⏸ Pause'; pb.classList.remove('paused-state'); }
-  const rbP=document.getElementById('rec-box'); if(rbP) rbP.classList.remove('preview-mode');
+  const pb=document.getElementById('rec-pause-btn'); if(pb) pb.textContent='Pause';
   clearInterval(recTimer); recTimer=setInterval(()=>{ if(isPaused) return; recElapsed=Math.floor((Date.now()-recStartTime)/1000); const tt=document.getElementById('rec-time'); if(tt) tt.textContent=fmtTime(recElapsed); updateRecWave(); },250);
   if(navigator.vibrate) navigator.vibrate(20);
   if(IS_APP){ sendToApp('PICK_AUDIO'); return; }
@@ -383,18 +379,15 @@ function startRecording(){
 }
 function stopMedia(){ try{ if(mediaRecorder && mediaRecorder.state!=='inactive') mediaRecorder.stop(); }catch(e){} try{ if(mediaStream) mediaStream.getTracks().forEach(tr=>tr.stop()); }catch(e){} mediaRecorder=null; mediaStream=null; }
 function cancelRecording(){
-  stopPauseListen();
-  isPaused=false; const pbC=document.getElementById('rec-pause-btn'); if(pbC){ pbC.textContent='⏸ Pause'; pbC.classList.remove('paused-state'); } if(IS_APP) sendToApp('CANCEL_AUDIO');
+  isPaused=false; if(IS_APP) sendToApp('CANCEL_AUDIO');
   isRecording=false; micStarted=false; micLocked=false; micCancelled=false;
   clearInterval(recTimer); if(window.currentConvId) database.ref('conversations/'+window.currentConvId+'/recording/'+currentUserId).set(false);
   if(!IS_APP) stopMedia(); mediaChunks=[]; pendingAudioUrl=null; pendingAudioDuree=0; pendingBlob=null;
   resetRecUI();
 }
 function resetRecUI(){
-  try{ stopPauseListen(); }catch(e){}
   isPaused=false; pendingAudioUrl=null;
-  const rb2=document.getElementById('rec-box'); if(rb2) rb2.classList.remove('paused','preview-mode');
-  const pb2=document.getElementById('rec-pause-btn'); if(pb2){ pb2.textContent='⏸ Pause'; pb2.classList.remove('paused-state'); }
+  const rb2=document.getElementById('rec-box'); if(rb2) rb2.classList.remove('paused');
   if(window.currentConvId) database.ref('conversations/'+window.currentConvId+'/recording/'+currentUserId).set(false);
   const ib=document.getElementById('input-box'); const rb=document.getElementById('rec-box');
   if(ib) ib.style.display='flex'; if(rb) rb.classList.remove('show','locked','cancel-mode');
@@ -406,60 +399,33 @@ function resetRecUI(){
   const aud=document.getElementById('preview-aud'); if(aud){ try{aud.pause()}catch(e){} aud.remove(); }
   const inp=document.getElementById('msg-input'); if(inp) onInputChange(inp,window.currentConvId||'');
 }
-let _togglingPause=false;
 async function toggleRecPause(){
   if(!isRecording) return;
-  if(_togglingPause) return;
-  _togglingPause=true;
   const rb=document.getElementById('rec-box');
-  const b=document.getElementById('rec-pause-btn');
+  const prev=document.getElementById('rec-preview');
   const main=document.getElementById('rec-main');
-  try{
-    if(!isPaused){
-      // === PAUSE = COUPE LE MIC (comme fichier de base qui marchait) ===
-      isPaused=true;
-      clearInterval(recTimer);
-      if(rb) rb.classList.add('paused');
-      if(main) main.style.display='flex';
-      if(b){ b.textContent='▶ Reprendre'; b.classList.add('paused-state'); }
-      const tt=document.getElementById('rec-time'); if(tt) tt.textContent=fmtTime(recElapsed)+' ⏸';
-      if(navigator.vibrate) navigator.vibrate(15);
-      if(IS_APP){ sendToApp('PAUSE_AUDIO'); }
-      else{
-        // Web : on STOPPE le recorder + on STOPPE les tracks = mic vraiment coupé, voyant éteint
-        const recToStop=mediaRecorder;
-        if(recToStop && recToStop.state!=='inactive'){
-          await new Promise((res)=>{ let done=false; const finish=()=>{ if(!done){ done=true; res(); } }; const prevStop=recToStop.onstop; recToStop.onstop=()=>{ try{ if(prevStop) prevStop(); }catch(e){} finish(); }; try{ recToStop.stop(); }catch(e){ finish(); } setTimeout(finish,350); });
-        }
-        // Coupe les tracks mic
-        try{ if(mediaStream) mediaStream.getTracks().forEach(tr=>{ try{ tr.enabled=false; tr.stop(); }catch(e){} }); }catch(e){}
-        mediaRecorder=null; mediaStream=null;
-      }
-    } else {
-      // === REPRENDRE = RÉ-OUVRE LE MIC ===
-      stopPauseListen();
-      isPaused=false;
-      if(rb) rb.classList.remove('paused');
-      if(b){ b.textContent='⏸ Pause'; b.classList.remove('paused-state'); }
-      const tt2=document.getElementById('rec-time'); if(tt2) tt2.textContent=fmtTime(recElapsed);
-      if(IS_APP){ sendToApp('RESUME_AUDIO'); }
-      else{
-        try{
-          mediaStream=await navigator.mediaDevices.getUserMedia({audio:true});
-          mediaRecorder=new MediaRecorder(mediaStream);
-          // On garde mediaChunks : on continue le même vocal, on ne l'efface pas
-          mediaRecorder.ondataavailable=e=>{ if(e.data.size>0) mediaChunks.push(e.data); };
-          mediaRecorder.start(250);
-        }catch(e){ alert('Micro refuse : '+e.message); cancelRecording(); return; }
-      }
-      recStartTime=Date.now()-recElapsed*1000;
-      clearInterval(recTimer);
-      recTimer=setInterval(()=>{ if(isPaused) return; recElapsed=Math.floor((Date.now()-recStartTime)/1000); const tt=document.getElementById('rec-time'); if(tt) tt.textContent=fmtTime(recElapsed); updateRecWave(); },250);
-    }
-  } finally { _togglingPause=false; }
+  if(!isPaused){
+    isPaused=true;
+    try{ if(mediaRecorder && mediaRecorder.state==='recording') mediaRecorder.pause(); }catch(e){}
+    if(IS_APP) sendToApp('PAUSE_AUDIO');
+    clearInterval(recTimer);
+    if(rb) rb.classList.add('paused');
+    if(prev) prev.classList.add('show');
+    if(main) main.style.display='none';
+    const b=document.getElementById('rec-pause-btn'); if(b) b.textContent='Reprendre';
+  } else {
+    isPaused=false;
+    try{ if(mediaRecorder && mediaRecorder.state==='paused') mediaRecorder.resume(); }catch(e){}
+    if(IS_APP) sendToApp('RESUME_AUDIO');
+    recStartTime=Date.now()-recElapsed*1000;
+    clearInterval(recTimer);
+    recTimer=setInterval(()=>{ recElapsed=Math.floor((Date.now()-recStartTime)/1000); const tt=document.getElementById('rec-time'); if(tt) tt.textContent=fmtTime(recElapsed); updateRecWave(); },250);
+    if(rb) rb.classList.remove('paused');
+    if(prev) prev.classList.remove('show');
+    if(main) main.style.display='flex';
+    const b=document.getElementById('rec-pause-btn'); if(b) b.textContent='Pause';
+  }
 }
-// ===== SON + VIBRATION QUAND C'EST ENVOYÉ =====
-let _sentAudioCtx=null;
 function playSentSound(){
   try{ if(navigator.vibrate) navigator.vibrate([40,30,40]); }catch(e){}
   try{
@@ -475,60 +441,32 @@ function playSentSound(){
 }
 function notifySent(){ playSentSound(); }
 
-// ===== ÉCOUTER PENDANT LA PAUSE =====
-let _pauseListenAud=null;
-function stopPauseListen(){
-  try{ if(_pauseListenAud){ _pauseListenAud.pause(); _pauseListenAud.src=''; } }catch(e){}
-  _pauseListenAud=null;
-  const lb=document.getElementById('rec-listen-btn'); if(lb){ lb.textContent='👂 Écouter'; lb.classList.remove('playing'); }
-}
-async function toggleListenPause(){
-  if(!isPaused){
-    // Si pas en pause mais qu'on a déjà un vocal en cours, on ne joue pas
-    if(!isRecording) return;
-    return;
-  }
-  const lb=document.getElementById('rec-listen-btn');
-  // Si déjà en train d'écouter -> stop
-  if(_pauseListenAud && !_pauseListenAud.paused){
-    _pauseListenAud.pause();
-    if(lb){ lb.textContent='👂 Écouter'; lb.classList.remove('playing'); }
-    return;
-  }
-  // APK : Kodular gère le vocal, on lui demande de jouer l'aperçu
-  if(IS_APP){ sendToApp('PLAY_PAUSED_AUDIO'); if(lb){ lb.textContent='⏸ Stop'; lb.classList.add('playing'); } setTimeout(()=>{ if(lb){ lb.textContent='👂 Écouter'; lb.classList.remove('playing'); } },4000); return; }
-  if(!mediaChunks || !mediaChunks.length){ alert('Rien à écouter pour le moment'); return; }
-  try{
-    const blob=new Blob(mediaChunks,{type:'audio/webm'});
-    if(!blob || blob.size<500){ alert('Trop court à écouter'); return; }
-    if(!_pauseListenAud){ _pauseListenAud=new Audio(); _pauseListenAud.id='pause-listen-aud'; }
-    _pauseListenAud.src=URL.createObjectURL(blob);
-    _pauseListenAud.onended=()=>{ if(lb){ lb.textContent='👂 Écouter'; lb.classList.remove('playing'); } };
-    await _pauseListenAud.play();
-    if(lb){ lb.textContent='⏸ Stop'; lb.classList.add('playing'); }
-    if(navigator.vibrate) navigator.vibrate(10);
-  }catch(e){ alert('Lecture impossible : '+e.message); }
-}
 function onRecTrash(){ if(pendingAudioUrl){ discardPendingAudio(); return; } if(isRecording){ cancelRecording(); return; } resetRecUI(); }
 async function pushAudioMessage(url){ try{ const otherId=window.currentConvId.split('_').find(id=>id!==currentUserId); await database.ref('conversations/'+window.currentConvId+'/messages').push({senderId:currentUserId,senderNom:document.getElementById('user-name').innerText,type:'audio',url:url,createdAt:Date.now(),duree:recElapsed,vu:false}); pushJS(otherId,'Vocal - '+document.getElementById('user-name').innerText,'Vous avez recu un message vocal'); notifySent(); }catch(e){ alert('Push echoue: '+e.message); } }
 async function stopAndSendRecording(){
-  stopPauseListen();
   if(pendingAudioUrl){ confirmSendPendingAudio(); return; }
-  if(IS_APP){ if(!isRecording && !isPaused) return; if(isPaused){ isPaused=false; try{ sendToApp('RESUME_AUDIO'); }catch(e){} await new Promise(r=>setTimeout(r,150)); } waitingAudio=true; sendToApp('STOP_AUDIO'); isRecording=false; micStarted=false; clearInterval(recTimer); setTimeout(()=>{ if(waitingAudio){ waitingAudio=false; resetRecUI(); } },15000); return; }
-  if(!isRecording && !isPaused && !mediaChunks.length) return;
-  const wasPausedStop=isPaused; isPaused=false; if(wasPausedStop){ const rbS=document.getElementById('rec-box'); if(rbS) rbS.classList.remove('paused'); }
+  if(IS_APP){ if(!isRecording) return; waitingAudio=true; sendToApp('STOP_AUDIO'); isRecording=false; micStarted=false; clearInterval(recTimer); setTimeout(()=>{ if(waitingAudio){ waitingAudio=false; resetRecUI(); } },15000); return; }
+  if(!isRecording && !mediaChunks.length) return;
   isRecording=false; micStarted=false; micLocked=false; micCancelled=false; clearInterval(recTimer);
   if(window.currentConvId) database.ref('conversations/'+window.currentConvId+'/recording/'+currentUserId).set(false);
   try{
-    // Si on était en pause, le mic est déjà coupé et le recorder est déjà stoppé : on ne resume pas, on prend juste les chunks
+    try{ if(mediaRecorder && mediaRecorder.state==='paused') mediaRecorder.resume(); }catch(e){}
     const blob=await new Promise((resolve)=>{ if(!mediaRecorder || mediaRecorder.state==='inactive'){ resolve(new Blob(mediaChunks,{type:'audio/webm'})); return; } mediaRecorder.onstop=()=>{ resolve(new Blob(mediaChunks,{type:'audio/webm'})); }; try{ mediaRecorder.stop(); }catch(e){ resolve(new Blob(mediaChunks,{type:'audio/webm'})); } });
     stopMedia(); if(!blob || blob.size<500){ resetRecUI(); return; } pendingBlob=blob; pendingAudioDuree=recElapsed; const cloudUrl=await uploadAudioToCloudinary(blob,'vocal_'+Date.now()+'.webm'); pendingAudioUrl=null; pendingBlob=null; await pushAudioMessage(cloudUrl); resetRecUI();
   }catch(e){ alert('Envoi vocal echoue : '+e.message); resetRecUI(); }
   mediaChunks=[];
 }
-function showAudioPreview(){ const rb=document.getElementById('rec-box'); if(rb){ rb.classList.add('show'); rb.classList.remove('paused'); rb.classList.add('preview-mode'); } const ib=document.getElementById('input-box'); if(ib) ib.style.display='none'; const prev=document.getElementById('rec-preview'); if(prev) prev.classList.add('show'); const rm=document.getElementById('rec-main'); if(rm) rm.style.display='none'; const tt=document.getElementById('preview-time'); if(tt) tt.textContent='0:00 / '+fmtTime(pendingAudioDuree||recElapsed); const w=document.getElementById('preview-wave'); if(w) w.innerHTML=waveHtml(24); }
+function showAudioPreview(){ const rb=document.getElementById('rec-box'); if(rb){ rb.classList.add('show'); rb.classList.add('paused'); } const ib=document.getElementById('input-box'); if(ib) ib.style.display='none'; const prev=document.getElementById('rec-preview'); if(prev) prev.classList.add('show'); const rm=document.getElementById('rec-main'); if(rm) rm.style.display='none'; const tt=document.getElementById('preview-time'); if(tt) tt.textContent='0:00 / '+fmtTime(pendingAudioDuree||recElapsed); const w=document.getElementById('preview-wave'); if(w) w.innerHTML=waveHtml(24); }
 function togglePreview(){
-  if(!pendingAudioUrl && mediaChunks.length===0) return;
+  // Kodular : pas de chunks en JS, le vocal est chez Kodular -> on lui demande de jouer avec le même nommage que PAUSE/RESUME/STOP
+  if(!pendingAudioUrl && mediaChunks.length===0){
+    if(IS_APP){
+      if(previewPlaying){ sendToApp('STOP_PLAY_AUDIO'); previewPlaying=false; const b2=document.getElementById('preview-play'); if(b2) b2.textContent='▶️'; }
+      else{ sendToApp('PLAY_AUDIO'); previewPlaying=true; const b3=document.getElementById('preview-play'); if(b3) b3.textContent='⏸️'; setTimeout(()=>{ previewPlaying=false; const bb=document.getElementById('preview-play'); if(bb) bb.textContent='▶️'; },5000); }
+      return;
+    }
+    return;
+  }
   let aud=document.getElementById('preview-aud');
   if(!aud){ aud=document.createElement('audio'); aud.id='preview-aud'; aud.style.display='none'; document.body.appendChild(aud); if(pendingAudioUrl) aud.src=pendingAudioUrl; else { try{ aud.src=URL.createObjectURL(new Blob(mediaChunks,{type:'audio/webm'})); }catch(e){} } }
   if(previewPlaying && !aud.paused){ aud.pause(); previewPlaying=false; const b=document.getElementById('preview-play'); if(b) b.textContent='▶️'; return; }
@@ -611,21 +549,21 @@ async function init(){
   chargerMessagerie();
 }
 let _lastPollWs='';
+let _lastPollWs='';
 function pollApp(){
   if(!window.AppInventor) return;
   try{
     const ws=window.AppInventor.getWebViewString();
     if(!ws || ws===lastSentToApp || ws===_lastPollWs) return;
-    // On marque comme traité AVANT d'envoyer, sinon le setInterval de 400ms renvoie la même image sans cesse
     if(ws.startsWith('AUDIO_URL_')){
       const u=ws.substring('AUDIO_URL_'.length);
-      if(waitingAudio){ _lastPollWs=ws; lastSentToApp=ws; try{ window.AppInventor.setWebViewString(''); }catch(e){} waitingAudio=false; pendingAudioUrl=u; pendingAudioDuree=recElapsed; pushAudioMessage(u).then(()=>resetRecUI()); }
+      if(waitingAudio){ _lastPollWs=ws; waitingAudio=false; pendingAudioUrl=u; pendingAudioDuree=recElapsed; pushAudioMessage(u).then(()=>resetRecUI()); }
       return;
     }
     if(ws.startsWith('CHAT_')){
       const u=ws.substring(5);
       if(u){
-        _lastPollWs=ws; lastSentToApp=ws; try{ window.AppInventor.setWebViewString(''); }catch(e){}
+        _lastPollWs=ws;
         const clean=u.startsWith('http')?u:('https://res.cloudinary.com/'+u);
         (async()=>{ const otherId=window.currentConvId?.split('_').find(id=>id!==currentUserId); await database.ref('conversations/'+window.currentConvId+'/messages').push({senderId:currentUserId,senderNom:document.getElementById('user-name').innerText,type:'image',url:clean,createdAt:Date.now(),vu:false}); if(otherId) pushJS(otherId,'Photo - '+document.getElementById('user-name').innerText,'Vous avez recu une photo'); notifySent(); })();
       }
@@ -633,16 +571,13 @@ function pollApp(){
     }
     if(ws.startsWith('PROFILE_URL_')){
       const u=ws.substring(12);
-      if(u){ _lastPollWs=ws; lastSentToApp=ws; try{ window.AppInventor.setWebViewString(''); }catch(e){} saveProfilePhoto(u.startsWith('http')?u:('https://res.cloudinary.com/'+u)); }
+      if(u){ _lastPollWs=ws; saveProfilePhoto(u.startsWith('http')?u:('https://res.cloudinary.com/'+u)); }
       return;
     }
     if(ws.startsWith('STATUS_URL_')){
       const u=ws.substring(11);
-      if(u){ _lastPollWs=ws; lastSentToApp=ws; try{ window.AppInventor.setWebViewString(''); }catch(e){} pendingPhotoUrl=u.startsWith('http')?u:('https://res.cloudinary.com/'+u); const img=document.getElementById('photo-preview'); if(img){ img.src=pendingPhotoUrl; img.style.display='block'; } const pm=document.getElementById('photo-modal'); if(pm) pm.classList.add('show'); }
+      if(u){ _lastPollWs=ws; pendingPhotoUrl=u.startsWith('http')?u:('https://res.cloudinary.com/'+u); const img=document.getElementById('photo-preview'); if(img){ img.src=pendingPhotoUrl; img.style.display='block'; } const pm=document.getElementById('photo-modal'); if(pm) pm.classList.add('show'); }
       return;
     }
   }catch(e){}
-}
-setInterval(pollApp,400);
-window.addEventListener('DOMContentLoaded',init);
-</script><script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script></body></html>
+}<script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script>
