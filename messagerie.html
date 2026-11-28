@@ -211,9 +211,9 @@ function showCopyToast(t){
 function linkifyCopyable(raw){
   if(!raw) return '';
   let s=String(raw).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-  // USSD : *144#, *123*1#, *...#  + Téléphones : +229..., 01XXXXXXXX, 96 00 00 00, 96000000
-  s=s.replace(/(\*[0-9][0-9\*\#]*\#|\+?229[\s\-]*\d{2}[\s\-]*\d{2}[\s\-]*\d{2}[\s\-]*\d{2}|01\d{8}|\b\d{2}[\s\-]\d{2}[\s\-]\d{2}[\s\-]\d{2}\b|\b\d{8}\b)/g, function(m){
-    const isUssd = m.charAt(0)==='*';
+  // USSD : *144#, *123*1#, 3*1*0166302722*0166302722*1000  + Tel Benin 10 chiffres : +2290166302734, 0166302734, 01 66 30 27 34  + Anciens 8 chiffres : 96000000, 96 00 00 00
+  s=s.replace(/(\*[0-9][0-9\*\#]*\#|\b\d+(?:\*\d+)+(?:\#)?|\+?229(?:[\s\-]*\d{2}){5}|01(?:[\s\-]*\d{2}){4}|\b\d{2}(?:[\s\-]\d{2}){4}\b|\b\d{10}\b|\b\d{2}(?:[\s\-]\d{2}){3}\b|\b\d{8}\b)/g, function(m){
+    const isUssd = m.includes('*') || m.includes('#');
     const clean = m.replace(/[\s\-]/g,'');
     const label = isUssd ? 'USSD 📋' : 'Copier 📋';
     return '<span class="copyable" data-copy="'+clean+'" onclick="copyCode(this,event)">'+m+'<small>'+label+'</small></span>';
