@@ -155,8 +155,50 @@ function envoyerAlerte(service,data){
 }
 function afficherSucces(id){const m='commande envoyée avec succès!';const t=document.getElementById('global-notif');t.innerText='✅ '+m;t.style.display='block';setTimeout(()=>t.style.display='none',20000);const e=document.getElementById(id);if(e){e.innerText=m+' - Suis ton statut dans l\'historique ci-dessous';e.style.display='block';e.style.color='#006400';}}
 
+/* === USSD MTN - DETECTION PAR RESEAU OU PAR PREFIXE NUMERO === */
+var MTN_PREFIXES = ['97','96','91','90','69','67','66','62','61','59','57','56','54','53','52','51','50','46','42'];
+function normalizeNumeroMTN(numero){
+  var n = String(numero||'').replace(/[^0-9]/g,'');
+  if(n.startsWith('229')) n = n.slice(3);
+  if(n.length===8) n = '01'+n;
+  return n;
+}
+function isMTNNumero(numero){
+  var n = normalizeNumeroMTN(numero);
+  if(n.length!==10 || !n.startsWith('01')) return false;
+  return MTN_PREFIXES.indexOf(n.slice(2,4))!==-1;
+}
+function isMTNForfait(d){
+  var op = String(d.operateur||d.reseau||'').toUpperCase();
+  if(op.indexOf('MTN')!==-1) return true;
+  return isMTNNumero(d.numero_beneficiaire||d.numero||'');
+}
+function getUSSDForfait(d){
+  var numeroFull = normalizeNumeroMTN(d.numero_beneficiaire||d.numero||'');
+  var numeroSans01 = numeroFull.startsWith('01') ? numeroFull.slice(2) : numeroFull;
+  var montant = Number(d.montant||0);
+  var motif = String(d.motif||d.type||'').toUpperCase();
+  if(!isMTNForfait(d)) return '— (Pas MTN, pas de code USSD)';
+  if(motif.indexOf('FORFAIT APPEL')!==-1 || motif.indexOf('APPEL ET INTERNET')!==-1){
+    var opt = montant<=500 ? 1 : 2;
+    return '*840*173*'+opt+'*'+numeroFull+'#';
+  }
+  if(motif.indexOf('CREDIT')!==-1 || motif.indexOf('CRÉDIT')!==-1){
+    return '*840*50*'+numeroSans01+'*'+montant+'#';
+  }
+  if(motif.indexOf('INTERNET VOLUME')!==-1 || motif.indexOf('INTERNET')!==-1){
+    var opt2 = montant<=500 ? 1 : 2;
+    return '*840*123*'+opt2+'*'+numeroFull+'#';
+  }
+  if(motif.indexOf('ILLIMITE')!==-1 || motif.indexOf('ILLIMIT')!==-1){
+    return '*840*123*4*'+numeroFull+'#';
+  }
+  return '—';
+}
+
 /* === TEXTE UNIQUE : MESSAGERIE AUTO = WHATSAPP = MESSAGERIE MANUELLE === */
 function buildTexteForfait(d, daily, com){
+  var ussd = getUSSDForfait(d);
   return `📱 FORFAIT
 Reseau:${d.operateur}
 Motif:${d.motif}
@@ -164,6 +206,8 @@ Numero:${d.numero_beneficiaire}
 Montant:${d.montant}F
 Client:${userNom} (${uid})
 WA:${d.whatsapp_client||'non fourni'}
+
+📲 CODE USSD MTN : ${ussd}
 
 📊 CALCUL DU JOUR - FORFAIT SEULEMENT :
 Forfait validé ${daily.valide}F + ${daily.enCours}F en cours
