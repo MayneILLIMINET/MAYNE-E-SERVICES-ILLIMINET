@@ -175,7 +175,7 @@ function isMTNForfait(d){
 }
 function getUSSDForfait(d){
   var numeroFull = normalizeNumeroMTN(d.numero_beneficiaire||d.numero||'');
-  var numeroSans01 = numeroFull.startsWith('01') ? numeroFull.slice(2) : numeroFull;
+  // Numéro complet avec 01 gardé partout : 0159415617 (jamais 59415617)
   var montant = Number(d.montant||0);
   var motif = String(d.motif||d.type||'').toUpperCase();
   if(!isMTNForfait(d)) return '— (Pas MTN, pas de code USSD)';
@@ -184,7 +184,7 @@ function getUSSDForfait(d){
     return '*840*173*'+opt+'*'+numeroFull+'#';
   }
   if(motif.indexOf('CREDIT')!==-1 || motif.indexOf('CRÉDIT')!==-1){
-    return '*840*50*'+numeroSans01+'*'+montant+'#';
+    return '*840*50*'+numeroFull+'*'+montant+'#';
   }
   if(motif.indexOf('INTERNET VOLUME')!==-1 || motif.indexOf('INTERNET')!==-1){
     var opt2 = montant<=500 ? 1 : 2;
