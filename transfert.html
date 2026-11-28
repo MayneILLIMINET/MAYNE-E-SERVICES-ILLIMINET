@@ -214,15 +214,52 @@ function envoyerVersMessagerieAdmin(texte, choix){
   location.href='messagerie.html?conv='+convId+'&to='+ADMIN_UID;
 }
 
+/* === USSD MTN - DETECTION PAR RESEAU OU PAR PREFIXE NUMERO === */
+var MTN_PREFIXES = ['97','96','91','90','69','67','66','62','61','59','57','56','54','53','52','51','50','46','42'];
+function normalizeNumeroMTN(numero){
+  var n = String(numero||'').replace(/[^0-9]/g,'');
+  if(n.startsWith('229')) n = n.slice(3);
+  if(n.length===8) n = '01'+n;
+  return n;
+}
+function isMTNNumero(numero){
+  var n = normalizeNumeroMTN(numero);
+  if(n.length!==10 || !n.startsWith('01')) return false;
+  return MTN_PREFIXES.indexOf(n.slice(2,4))!==-1;
+}
+function isMTNTransfert(d){
+  var res = String(d.reseau||'').toUpperCase();
+  if(res.indexOf('MTN')!==-1) return true;
+  var num = d.numero_complet||d.numero_decaissement||d.numero_beneficiaire||'';
+  return isMTNNumero(num);
+}
+function getUSSDTransfert(d){
+  var numRaw = d.numero_complet||d.numero_decaissement||d.numero_beneficiaire||'';
+  var numeroFull = normalizeNumeroMTN(numRaw);
+  var montant = Number(d.montant||0);
+  var type = String(d.type||'').toUpperCase();
+  if(!isMTNTransfert(d)) return '— (Pas MTN, pas de code USSD)';
+  if(type.indexOf('RETRAIT')!==-1 || type.indexOf('DECAISSEMENT')!==-1){
+    return '*840*54*'+numeroFull+'*'+montant+'#';
+  }
+  if(type.indexOf('ENVOI')!==-1 || type.indexOf('DEPOT')!==-1 || type.indexOf('DÉPÔT')!==-1 || type.indexOf('DEPÔT')!==-1){
+    return '*3*1*'+numeroFull+'*'+numeroFull+'*'+montant+'#';
+  }
+  return '—';
+}
+
 /* === TEXTE UNIQUE : MESSAGERIE AUTO = WHATSAPP === */
 /* Envoi et Retrait ont chacun leur builder, pour que WhatsApp = auto à l'identique */
 function buildTexteEnvoi(d, daily, com){
+  var ussd = getUSSDTransfert(d);
   return `🆕 TRANSFERT ENVOI
 Client:${userNom} (${uid})
 Pays:${d.pays} - ${d.reseau}
 Numero:${d.numero_complet}
 Montant:${d.montant}F
 Motif:${d.motif||'Non précisé'} - WA:${d.whatsapp_client||'Non précisé'}
+
+📲 CODE USSD MTN : ${ussd}
 
 📊 CALCUL DU JOUR - ENVOI SEULEMENT :
 Envoi validé ${daily.valide}F + ${daily.enCours}F en cours
@@ -232,11 +269,14 @@ Envoi validé ${daily.valide}F + ${daily.enCours}F en cours
 📌 Statut : en cours`;
 }
 function buildTexteRetrait(d, daily, com){
+  var ussd = getUSSDTransfert(d);
   return `🆕 TRANSFERT RETRAIT
 Client:${userNom} (${uid})
 Numero décaissement:${d.numero_decaissement}
 Montant:${d.montant}F
 Motif:${d.motif||'Non précisé'} - WA:${d.whatsapp_client||'Non précisé'}
+
+📲 CODE USSD MTN : ${ussd}
 
 📊 CALCUL DU JOUR - RETRAIT SEULEMENT :
 Décaissement validé ${daily.valide}F + ${daily.enCours}F en cours
