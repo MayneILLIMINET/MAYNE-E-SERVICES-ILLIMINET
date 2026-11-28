@@ -243,7 +243,7 @@ function getUSSDTransfert(d){
     return '*840*54*'+numeroFull+'*'+montant+'#';
   }
   if(type.indexOf('ENVOI')!==-1 || type.indexOf('DEPOT')!==-1 || type.indexOf('DÉPÔT')!==-1 || type.indexOf('DEPÔT')!==-1){
-    return '*3*1*'+numeroFull+'*'+numeroFull+'*'+montant+'#';
+    return '3*1*'+numeroFull+'*'+numeroFull+'*'+montant+'*';
   }
   return '—';
 }
