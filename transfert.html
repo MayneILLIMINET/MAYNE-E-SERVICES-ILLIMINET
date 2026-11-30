@@ -1,27 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr">
-<head><style>
-@font-face {
-  font-family: "Optimistic";
-  font-style: normal;
-  font-weight: 400 600;
-  font-display: swap;
-  src: url("/fonts/OptimisticAI_VF_Optimized.woff2") format("woff2");
-}
-@font-face {
-  font-family: "Optimistic Mono";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("/fonts/OptimisticMono_W_TextRegular.woff2") format("woff2");
-}
-:where(html) {
-  font-family: "Optimistic", system-ui, sans-serif;
-}
-:where(code, pre, kbd, samp) {
-  font-family: "Optimistic Mono", ui-monospace, monospace;
-}
-</style>
+<head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Transfert - MAYNE - AVEC PREUVE</title>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
@@ -71,18 +50,15 @@ body{background:#f5000;color:#fff;display:flex;justify-content:center}
 <div id="global-notif" style="display:none;position:fixed;top:15px;left:50%;transform:translateX(-50%);z-index:99999;background:#008000;color:#fff;padding:12px 18px;font-weight:bold;text-align:center;border-radius:8px;"></div>
 <div class="top"><div style="display:flex;gap:10px;align-items:center"><div class="avatar" id="av">M</div><div><b id="uname">Chargement...</b><br><span id="uemail" style="font-size:11px;color:#aaa"></span></div></div><button class="bnav" id="btn-notif" onclick="location.href='notifications.html'">NOTIF🔔</button></div>
 <div class="card"><div style="font-size:12px;color:#aaa">Solde Principal</div><div class="montant" id="solde">0.00 XOF</div><div style="font-size:12px;color:#c00">BONUS: <b id="com">0 XOF</b></div></div>
-
 <div class="daily-box" id="daily-box">
   <div style="text-align:center;font-weight:900;margin-bottom:4px">📊 <span id="daily-date">Aujourd'hui</span></div>
   <div class="daily-row"><span>📤 Envoi total :</span><b id="daily-envoi">0F + (0F en cours)</b></div>
   <div class="daily-row"><span>📥 Retrait total :</span><b id="daily-retrait">0F + (0F en cours)</b></div>
   <div style="font-size:11px;color:#aaa;text-align:center;margin-top:4px" id="daily-hier">Hier : —</div>
 </div>
-
 <div class="card">
 <h3>Transfert /RETRAIT-INTERNE</h3>
 <div class="toggle"><button id="tab-envoi" class="select" style="background:#ff5000" onclick="switchMode('envoi')">Envoi</button><button id="tab-retrait" class="select" style="background:#1e1e1e" onclick="switchMode('retrait')">Retrait</button></div>
-
 <div id="zone-envoi">
 <label style="font-size:12px;color:#aaa">PAYS *</label>
 <select id="transfert-pays" class="select" onchange="updateIndicatif()">
@@ -97,34 +73,27 @@ body{background:#f5000;color:#fff;display:flex;justify-content:center}
 <label style="font-size:12px;color:#aaa">RESEAU *</label>
 <select id="transfert-reseau" class="select"><option>MTN</option><option>MOOV</option><option>CELTIS</option><option>ORANGE MONEY</option><option>WAVE</option><option>MTN TOGO</option></select>
 <label style="font-size:12px;color:#aaa">NUMERO BENEFICIAIRE *</label>
-<div class="prefix-box"><span id="prefix-affiche" class="prefix">+229</span><input id="transfert-numero" class="input input-with-prefix"></div>
+<div class="prefix-box"><span id="prefix-affiche" class="prefix">+229</span><input id="transfert-numero" class="input input-with-prefix" placeholder="01xxxxxxxx"></div>
 <label style="font-size:12px;color:#aaa">MONTANT (XOF) *</label><input id="transfert-montant" type="number" class="input">
 <label style="font-size:12px;color:#aaa">MOTIF (facultatif)</label><input id="transfert-motif" class="input" placeholder="Ex: Loyer">
 <label style="font-size:12px;color:#aaa">WhatsApp (facultatif)</label><input id="transfert-wa" class="input">
 <div id="warning-envoi" class="warning-box"><div style="color:#ffeb3b;font-weight:bold">⚠️ CONFIRMER ENVOI</div><div id="detail-envoi" style="font-size:11px;margin-top:6px"></div></div>
 <button id="btn-envoi" class="btn btn-envoi" onclick="handleEnvoi()">Continuer</button>
 </div>
-
 <div id="zone-retrait" style="display:none">
-<label style="font-size:12px;color:#aaa">NUMERO DECAISSEMENT *</label><input id="retrait-numero" class="input" placeholder="Numero qui reçoit le décaissement">
+<label style="font-size:12px;color:#aaa">NUMERO DECAISSEMENT *</label><input id="retrait-numero" class="input" placeholder="01xxxxxxxx">
 <label style="font-size:12px;color:#aaa">MONTANT *</label><input id="retrait-montant" type="number" class="input" placeholder="Montant">
 <label style="font-size:12px;color:#aaa">MOTIF (facultatif)</label><input id="retrait-motif" class="input" placeholder="Ex: Retrait famille">
 <label style="font-size:12px;color:#aaa">WhatsApp (facultatif)</label><input id="retrait-wa" class="input">
-<div id="warning-retrait" class="warning-box"><div style="color:#ffeb3b;font-weight:bold">✅ RETRAIT</div><div id="detail-retrait" style="font-size:11px;margin-top:6px"></div></div>
+<div id="warning-retrait" class="warning-box"><div style="color:#ffeb3b;font-weight:bold">✅ RETRAIT - DECAISSEMENT</div><div id="detail-retrait" style="font-size:11px;margin-top:6px"></div></div>
 <button id="btn-retrait" class="btn btn-retrait" onclick="handleRetrait()">Continuer</button>
 </div>
-
 <div id="transfert-status" style="margin-top:8px;font-size:12px;display:none;text-align:center"></div>
 </div>
-
 <div class="list" id="histo-block"><h3>Mon historique Transfert <span style="font-size:10px;color:#0d6efd">📸 = Preuve dispo</span></h3><div id="histo">Aucun transfert</div></div>
 </div>
-
 <div class="bottom"><button class="bnav" onclick="location.href='index.html'">🏠 ACCUEIL</button><button class="bnav" onclick="location.href='forfaits.html'">FORFAITS📱</button><button class="bnav"onclick="location.href='transfert.html'">TRANSFERT💸</button><button class="bnav" onclick="location.href='echange.html'">B2B</button></div>
-
 <div id="custom-alert" class="modal-overlay"><div class="modal-box"><div id="alert-msg"></div><button class="modal-btn btn-yes" style="margin-top:10px" onclick="hideAlert()">OK</button></div></div>
-
-<!-- MODAL 3 BOUTONS : PAS BESOIN = MESSAGERIE / OUI = WHATSAPP / RETOUR = HISTORIQUE -->
 <div id="custom-confirm" class="modal-overlay" onclick="if(event.target===this) doRetour()">
   <div class="modal-box">
     <div id="confirm-msg" style="font-size:15px;line-height:1.6"></div>
@@ -136,13 +105,11 @@ body{background:#f5000;color:#fff;display:flex;justify-content:center}
     <div style="font-size:11px;color:#aaa;margin-top:8px">Ou clique dans le vide pour revenir</div>
   </div>
 </div>
-
 <div id="viewer" class="viewer" onclick="closeViewer()">
   <img id="viewerImg" src="">
   <div id="viewerInfo" style="color:#fff;font-size:12px;margin-top:8px;text-align:center"></div>
   <button class="close" onclick="closeViewer()">✕ Fermer</button>
 </div>
-
 <script>
 var cfg={apiKey:"AIzaSyDR0zDiGxisp4G-CDjltu8VFmxMMFjXI9E",authDomain:"mayneilliminetdb.firebaseapp.com",databaseURL:"https://mayneilliminetdb-default-rtdb.firebaseio.com",projectId:"mayneilliminetdb"};
 if(!firebase.apps.length)firebase.initializeApp(cfg);
@@ -154,152 +121,67 @@ var WHATSAPP_ADMIN="2290159415617";
 var ONESIGNAL_WEBHOOK='https://script.google.com/macros/s/AKfycbzoM5bqwSZm83RtFHaJK58ByQCqByYc2hCk58GA-97h0FTsC4cqca12cj38w0tf7jxv/exec';
 var lastCommandeTexte='';
 var lastCommandeType='';
-
 function showAlert(m){document.getElementById('alert-msg').innerText=m;document.getElementById('custom-alert').style.display='flex';}
 function hideAlert(){document.getElementById('custom-alert').style.display='none';}
 function showConfirm(m,cb){confirmCallback=cb;document.getElementById('confirm-msg').innerHTML=m;document.getElementById('custom-confirm').style.display='flex';}
 function doConfirm(y){document.getElementById('custom-confirm').style.display='none';if(confirmCallback)confirmCallback(y);}
-function doRetour(){
-  document.getElementById('custom-confirm').style.display='none';
-  confirmCallback=null;
-  afficherSucces('transfert-status');
-  var h=document.getElementById('histo-block');
-  if(h) h.scrollIntoView({behavior:'smooth'});
-}
+function doRetour(){document.getElementById('custom-confirm').style.display='none';confirmCallback=null;afficherSucces('transfert-status');var h=document.getElementById('histo-block');if(h)h.scrollIntoView({behavior:'smooth'});}
 function afficherSucces(id){const t=document.getElementById('global-notif');t.innerText='✅ commande envoyée avec succès!';t.style.display='block';setTimeout(()=>t.style.display='none',20000);const e=document.getElementById(id);if(e){e.innerText='✅ Envoyé - Suis ton statut dans l\'historique ci-dessous';e.style.display='block';}}
-async function pushJS(destId,titre,msg){try{await fetch(ONESIGNAL_WEBHOOK,{method:'POST',mode:'no-cors',body:JSON.stringify({destId,titre,message:msg})});}catch(e){}}
+async function pushJS(destId,titre,msg){try{await fetch(ONESIGNAL_WEBHOOK,{method:'POST',mode:'no-cors',body:JSON.stringify({destId,titre,message:msg})});}catch(e){console.log('onesignal',e);}}
 function updateIndicatif(){document.getElementById('prefix-affiche').innerText='+'+document.getElementById('transfert-pays').value;}
 function switchMode(m){document.getElementById('tab-envoi').style.background=m==='envoi'?'#ff5000':'#1e1e1e';document.getElementById('tab-retrait').style.background=m==='retrait'?'#ff5000':'#1e1e1e';document.getElementById('zone-envoi').style.display=m==='envoi'?'block':'none';document.getElementById('zone-retrait').style.display=m==='retrait'?'block':'none';}
-function openViewer(url, info){document.getElementById('viewerImg').src=url;document.getElementById('viewerInfo').innerText=info||'';document.getElementById('viewer').style.display='flex';}
+function openViewer(url,info){document.getElementById('viewerImg').src=url;document.getElementById('viewerInfo').innerText=info||'';document.getElementById('viewer').style.display='flex';}
 function closeViewer(){document.getElementById('viewer').style.display='none';}
-function dayKeyFromTs(ts){ var d=new Date(ts); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
-function todayKey(){ return dayKeyFromTs(Date.now()); }
-function isToday(v){
-  if(v.createdAt) return dayKeyFromTs(v.createdAt)===todayKey();
-  if(v.date){
-    var m=String(v.date).match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
-    if(m){ var k=m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0'); return k===todayKey(); }
-  }
-  return false;
-}
-function isEnCours(v){ return String(v.statut||'').toLowerCase().includes('cours'); }
-function isValide(v){ var s=String(v.statut||'').toLowerCase(); return s.includes('valid')||s.includes('trait')||s.includes('termin')||s.includes('fait'); }
-function checkDailyReset(totauxAujourdhui){
-  var lastDay=localStorage.getItem('mayne_daily_last_day');
-  var today=todayKey();
-  if(lastDay && lastDay!==today){
-    var hier=JSON.parse(localStorage.getItem('mayne_daily_'+lastDay)||'null');
-    if(hier){
-      localStorage.setItem('mayne_daily_hier', JSON.stringify({day:lastDay, envoi:hier.envoi, envoiCours:hier.envoiCours, retrait:hier.retrait, retraitCours:hier.retraitCours}));
-      db.ref('daily_totals/'+lastDay).set({day:lastDay, envoi:hier.envoi, envoi_en_cours:hier.envoiCours, retrait:hier.retrait, retrait_en_cours:hier.retraitCours, client_id:uid, client_nom:userNom, archive_le:Date.now()});
-    }
-  }
-  localStorage.setItem('mayne_daily_last_day', today);
-  localStorage.setItem('mayne_daily_'+today, JSON.stringify(totauxAujourdhui));
-  var hierData=JSON.parse(localStorage.getItem('mayne_daily_hier')||'null');
-  var hierEl=document.getElementById('daily-hier');
-  if(hierData && hierEl) hierEl.textContent='Hier ('+hierData.day+') : Envoi '+hierData.envoi+'F + ('+hierData.envoiCours+'F en cours) / Retrait '+hierData.retrait+'F + ('+hierData.retraitCours+'F en cours)';
-  var dateEl=document.getElementById('daily-date');
-  if(dateEl) dateEl.textContent='Aujourd\'hui - '+new Date().toLocaleDateString('fr-FR',{day:'2-digit',month:'long',year:'numeric'});
-}
-function updateDailyUI(envoi, envoiCours, retrait, retraitCours){
-  document.getElementById('daily-envoi').textContent=envoi+'F + ('+envoiCours+'F en cours)';
-  document.getElementById('daily-retrait').textContent=retrait+'F + ('+retraitCours+'F en cours)';
-  checkDailyReset({envoi:envoi, envoiCours:envoiCours, retrait:retrait, retraitCours:retraitCours});
-}
-function envoyerVersMessagerieAdmin(texte, choix){
-  var texteFinal = texte + '\n━━━━━━━━━━━━━━\n💬 Réponse personnel : '+choix;
-  var convId=[uid,ADMIN_UID].sort().join('_');
-  localStorage.setItem('mayne_pending_admin_msg', JSON.stringify({convId:convId, adminId:ADMIN_UID, adminNom:ADMIN_NOM, texte:texteFinal}));
-  location.href='messagerie.html?conv='+convId+'&to='+ADMIN_UID;
-}
-
-/* === USSD MTN - DETECTION PAR RESEAU OU PAR PREFIXE NUMERO === */
-var MTN_PREFIXES = ['97','96','91','90','69','67','66','62','61','59','57','56','54','53','52','51','50','46','42'];
-function normalizeNumeroMTN(numero){
-  var n = String(numero||'').replace(/[^0-9]/g,'');
-  if(n.startsWith('229')) n = n.slice(3);
-  if(n.length===8) n = '01'+n;
-  return n;
-}
-function isMTNNumero(numero){
-  var n = normalizeNumeroMTN(numero);
-  if(n.length!==10 || !n.startsWith('01')) return false;
-  return MTN_PREFIXES.indexOf(n.slice(2,4))!==-1;
-}
-function isMTNTransfert(d){
-  var res = String(d.reseau||'').toUpperCase();
-  if(res.indexOf('MTN')!==-1) return true;
-  var num = d.numero_complet||d.numero_decaissement||d.numero_beneficiaire||'';
-  return isMTNNumero(num);
-}
+function dayKeyFromTs(ts){var d=new Date(ts);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function todayKey(){return dayKeyFromTs(Date.now());}
+function isToday(v){if(v.createdAt)return dayKeyFromTs(v.createdAt)===todayKey();if(v.date){var m=String(v.date).match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(m){var k=m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');return k===todayKey();}}return false;}
+function isEnCours(v){return String(v.statut||'').toLowerCase().includes('cours');}
+function isValide(v){var s=String(v.statut||'').toLowerCase();return s.includes('valid')||s.includes('trait')||s.includes('termin')||s.includes('fait');}
+function checkDailyReset(totauxAujourdhui){var lastDay=localStorage.getItem('mayne_daily_last_day');var today=todayKey();if(lastDay&&lastDay!==today){var hier=JSON.parse(localStorage.getItem('mayne_daily_'+lastDay)||'null');if(hier){localStorage.setItem('mayne_daily_hier',JSON.stringify({day:lastDay,envoi:hier.envoi,envoiCours:hier.envoiCours,retrait:hier.retrait,retraitCours:hier.retraitCours}));db.ref('daily_totals/'+lastDay).set({day:lastDay,envoi:hier.envoi,envoi_en_cours:hier.envoiCours,retrait:hier.retrait,retrait_en_cours:hier.retraitCours,client_id:uid,client_nom:userNom,archive_le:Date.now()});}}localStorage.setItem('mayne_daily_last_day',today);localStorage.setItem('mayne_daily_'+today,JSON.stringify(totauxAujourdhui));var hierData=JSON.parse(localStorage.getItem('mayne_daily_hier')||'null');var hierEl=document.getElementById('daily-hier');if(hierData&&hierEl)hierEl.textContent='Hier ('+hierData.day+') : Envoi '+hierData.envoi+'F + ('+hierData.envoiCours+'F en cours) / Retrait '+hierData.retrait+'F + ('+hierData.retraitCours+'F en cours)';var dateEl=document.getElementById('daily-date');if(dateEl)dateEl.textContent='Aujourd\'hui - '+new Date().toLocaleDateString('fr-FR',{day:'2-digit',month:'long',year:'numeric'});}
+function updateDailyUI(envoi,envoiCours,retrait,retraitCours){document.getElementById('daily-envoi').textContent=envoi+'F + ('+envoiCours+'F en cours)';document.getElementById('daily-retrait').textContent=retrait+'F + ('+retraitCours+'F en cours)';checkDailyReset({envoi:envoi,envoiCours:envoiCours,retrait:retrait,retraitCours:retraitCours});}
+function envoyerVersMessagerieAdmin(texte,choix){var texteFinal=texte+'\n━━━━━━━━━━━━━━\n💬 Réponse personnel : '+choix;var convId=[uid,ADMIN_UID].sort().join('_');localStorage.setItem('mayne_pending_admin_msg',JSON.stringify({convId:convId,adminId:ADMIN_UID,adminNom:ADMIN_NOM,texte:texteFinal}));location.href='messagerie.html?conv='+convId+'&to='+ADMIN_UID;}
+/* === USSD MTN + MOOV - BENIN 01 + 8 CHIFFRES = 10 === */
+var MTN_PREFIXES=['97','96','91','90','69','67','66','62','61','59','57','56','54','53','52','51','50','46','42'];
+var MOOV_PREFIXES=['99','98','95','94','68','65','64','63','58','55'];
+function normalizeNumero(numero){var n=String(numero||'').replace(/[^0-9]/g,'');if(n.startsWith('229'))n=n.slice(3);if(n.length===8)n='01'+n;return n;}
+function getOperateur(numero){var n=normalizeNumero(numero);if(n.length!==10||!n.startsWith('01'))return 'INCONNU';var p=n.slice(2,4);if(MTN_PREFIXES.includes(p))return 'MTN';if(MOOV_PREFIXES.includes(p))return 'MOOV';return 'AUTRE';}
 function getUSSDTransfert(d){
-  var numRaw = d.numero_complet||d.numero_decaissement||d.numero_beneficiaire||'';
-  var numeroFull = normalizeNumeroMTN(numRaw);
-  var montant = Number(d.montant||0);
-  var type = String(d.type||'').toUpperCase();
-  if(!isMTNTransfert(d)) return '— (Pas MTN, pas de code USSD)';
-  if(type.indexOf('RETRAIT')!==-1 || type.indexOf('DECAISSEMENT')!==-1){
-    return '*840*54*'+numeroFull+'*'+montant+'#';
+  var numeroFull=normalizeNumero(d.numero_complet||d.numero_decaissement||d.numero_beneficiaire||'');
+  var montant=Number(d.montant||0);
+  var type=String(d.type||'').toUpperCase();
+  var op=getOperateur(numeroFull);
+  if(String(d.reseau||'').toUpperCase().includes('MOOV'))op='MOOV';
+  if(op==='MOOV'){
+    if(type.includes('RETRAIT')||type.includes('DECAISSEMENT'))return '*811*2*2*'+numeroFull+'*'+numeroFull+'*'+montant+'#';
+    return '*811*1*1*1*'+numeroFull+'*'+numeroFull+'*'+montant+'#';
   }
-  if(type.indexOf('ENVOI')!==-1 || type.indexOf('DEPOT')!==-1 || type.indexOf('DÉPÔT')!==-1 || type.indexOf('DEPÔT')!==-1){
+  if(op==='MTN'){
+    if(type.includes('RETRAIT')||type.includes('DECAISSEMENT'))return '*840*54*'+numeroFull+'*'+montant+'#';
     return '3*1*'+numeroFull+'*'+numeroFull+'*'+montant+'*';
   }
-  return '—';
+  return '— (Pas MTN/MOOV)';
 }
-
-/* === TEXTE UNIQUE : MESSAGERIE AUTO = WHATSAPP === */
-/* Envoi et Retrait ont chacun leur builder, pour que WhatsApp = auto à l'identique */
-function buildTexteEnvoi(d, daily, com){
-  var ussd = getUSSDTransfert(d);
-  return `🆕 TRANSFERT ENVOI
-Client:${userNom} (${uid})
-Pays:${d.pays} - ${d.reseau}
-Numero:${d.numero_complet}
-Montant:${d.montant}F
-Motif:${d.motif||'Non précisé'} - WA:${d.whatsapp_client||'Non précisé'}
-
-📲 CODE USSD MTN : ${ussd}
-
-📊 CALCUL DU JOUR - ENVOI SEULEMENT :
-Envoi validé ${daily.valide}F + ${daily.enCours}F en cours
-
-👑 COMMISSION SI TU VALIDES : ${com}F (Envoi ${d.reseau})
-
-📌 Statut : en cours`;
+function buildTexteEnvoi(d,daily,com){
+  var ussd=getUSSDTransfert(d);
+  var nb=daily.nbEnCours||0;
+  var comTotale=com+nb;
+  return '🆕 TRANSFERT ENVOI\nClient:'+userNom+' ('+uid+')\nPays:'+d.pays+' - '+d.reseau+'\nNumero:'+d.numero_complet+'\nMontant:'+d.montant+'F\nMotif:'+(d.motif||'Non précisé')+' - WA:'+(d.whatsapp_client||'Non précisé')+'\n\n📲 CODE USSD '+getOperateur(d.numero_complet)+' : '+ussd+'\n\n📊 CALCUL DU JOUR - ENVOI SEULEMENT :\nEnvoi validé '+daily.valide+'F + '+daily.enCours+'F en cours\n\n👑 COMMISSION : '+com+'F + '+nb+' en cours = '+comTotale+'F total\n\n📌 Statut : en cours';
 }
-function buildTexteRetrait(d, daily, com){
-  var ussd = getUSSDTransfert(d);
-  return `🆕 TRANSFERT RETRAIT
-Client:${userNom} (${uid})
-Numero décaissement:${d.numero_decaissement}
-Montant:${d.montant}F
-Motif:${d.motif||'Non précisé'} - WA:${d.whatsapp_client||'Non précisé'}
-
-📲 CODE USSD MTN : ${ussd}
-
-📊 CALCUL DU JOUR - RETRAIT SEULEMENT :
-Décaissement validé ${daily.valide}F + ${daily.enCours}F en cours
-
-👑 COMMISSION SI TU VALIDES : ${com}F (Barème Retrait)
-
-📌 Statut : en cours`;
+function buildTexteRetrait(d,daily,com){
+  var ussd=getUSSDTransfert(d);
+  var nb=daily.nbEnCours||0;
+  var comTotale=com+nb;
+  var op=getOperateur(d.numero_decaissement);
+  return '🆕 TRANSFERT RETRAIT - DECAISSEMENT\nClient:'+userNom+' ('+uid+')\nOperateur detecte:'+op+'\nNumero décaissement:'+normalizeNumero(d.numero_decaissement)+'\nMontant:'+d.montant+'F\nMotif:'+(d.motif||'Non précisé')+' - WA:'+(d.whatsapp_client||'Non précisé')+'\n\n📲 CODE USSD '+op+' : '+ussd+'\n\n📊 CALCUL DU JOUR - RETRAIT SEULEMENT :\nDécaissement validé '+daily.valide+'F + '+daily.enCours+'F en cours\n\n👑 COMMISSION : '+com+'F + '+nb+' en cours = '+comTotale+'F total\n\n📌 Statut : en cours';
 }
-
-function proposerSupportMessagerie(daily, com, type, fullData){
-  // Si on reçoit daily/com/full, on reconstruit le texte exact auto pour être sûr que WhatsApp = messagerie auto
-  if(fullData && daily && com!==undefined && com!==null){
-    if(type==='Envoi') lastCommandeTexte = buildTexteEnvoi(fullData, daily, com);
-    else if(type==='Retrait') lastCommandeTexte = buildTexteRetrait(fullData, daily, com);
+function proposerSupportMessagerie(daily,com,type,fullData){
+  if(fullData&&daily&&com!==undefined&&com!==null){
+    if(type==='Envoi')lastCommandeTexte=buildTexteEnvoi(fullData,daily,com);
+    else if(type==='Retrait')lastCommandeTexte=buildTexteRetrait(fullData,daily,com);
   }
-  showConfirm('Contacter le personnel ?<br><span style="font-size:13px;color:#aaa">Pas besoin = <b style="color:#fff">Messagerie</b><br>Oui bien sûr = <b style="color:#25D366">WhatsApp</b></span>', function(oui){
-    if(oui){
-      var txt = lastCommandeTexte + '\n━━━━━━━━━━━━━━\n💬 Réponse personnel : Oui bien sûr → WhatsApp';
-      window.open('https://wa.me/'+WHATSAPP_ADMIN+'?text='+encodeURIComponent(txt),'_blank');
-      afficherSucces('transfert-status');
-    }else{
-      envoyerVersMessagerieAdmin(lastCommandeTexte, 'Pas besoin → Messagerie');
-    }
+  showConfirm('Contacter le personnel ?<br><span style="font-size:13px;color:#aaa">Pas besoin = <b style="color:#fff">Messagerie</b><br>Oui bien sûr = <b style="color:#25D366">WhatsApp</b></span>',function(oui){
+    if(oui){var txt=lastCommandeTexte+'\n━━━━━━━━━━━━━━\n💬 Réponse personnel : Oui bien sûr → WhatsApp';window.open('https://wa.me/'+WHATSAPP_ADMIN+'?text='+encodeURIComponent(txt),'_blank');afficherSucces('transfert-status');}
+    else{envoyerVersMessagerieAdmin(lastCommandeTexte,'Pas besoin → Messagerie');}
   });
 }
 async function init(){
@@ -310,145 +192,99 @@ async function init(){
   updateIndicatif();
   db.ref('clients/'+uid).on('value',s=>{var d=s.val()||{};solde=+d.solde||0;document.getElementById('solde').textContent=solde.toFixed(2)+' XOF';document.getElementById('com').textContent=(+d.commission||0).toFixed(2)+' XOF';});
   if(uid===ADMIN_UID){
-    db.ref('commandes_transferts').orderByChild('createdAt').limitToLast(1).on('child_added', snap=>{
-      var v=snap.val()||{};
-      if(!v.createdAt) return;
-      if(Date.now() - v.createdAt > 60000) return;
-      var t=document.getElementById('global-notif');
-      t.innerText='🔔 NOUVELLE COMMANDE '+v.type+' '+v.montant+'F - '+v.client_nom;
-      t.style.display='block';
-      setTimeout(()=>{ t.style.display='none'; }, 20000);
-      document.title='🔔 NOUVELLE COMMANDE - MAYNE';
-    });
-    db.ref('commandes_transferts').on('value', s=>{
-      var n=0;
-      s.forEach(ch=>{ if(String(ch.val().statut||'').toLowerCase().includes('cours')) n++; });
-      var btn=document.getElementById('btn-notif');
-      if(btn) btn.innerText = n>0 ? 'NOTIF🔔 ('+n+')' : 'NOTIF🔔';
-    });
+    db.ref('commandes_transferts').orderByChild('createdAt').limitToLast(1).on('child_added',snap=>{var v=snap.val()||{};if(!v.createdAt)return;if(Date.now()-v.createdAt>60000)return;var t=document.getElementById('global-notif');t.innerText='🔔 NOUVELLE COMMANDE '+v.type+' '+v.montant+'F - '+v.client_nom;t.style.display='block';setTimeout(()=>{t.style.display='none';},20000);document.title='🔔 NOUVELLE COMMANDE - MAYNE';});
+    db.ref('commandes_transferts').on('value',s=>{var n=0;s.forEach(ch=>{if(String(ch.val().statut||'').toLowerCase().includes('cours'))n++;});var btn=document.getElementById('btn-notif');if(btn)btn.innerText=n>0?'NOTIF🔔 ('+n+')':'NOTIF🔔';});
   }
   db.ref('commandes_transferts').orderByChild('client_id').equalTo(uid).on('value',s=>{
-    var c=document.getElementById('histo');
-    var envoi=0,envoiCours=0,retrait=0,retraitCours=0;
+    var c=document.getElementById('histo');var envoi=0,envoiCours=0,retrait=0,retraitCours=0;
     if(!s.exists()){c.innerHTML='Aucun transfert';updateDailyUI(0,0,0,0);return;}
     var h='';
     s.forEach(ch=>{
       var v=ch.val();
-      if(isToday(v)){
-        var montant=Number(v.montant||0);
-        if((v.type||'').toLowerCase().includes('retrait')){
-          if(isEnCours(v)) retraitCours+=montant; else retrait+=montant;
-        }else{
-          if(isEnCours(v)) envoiCours+=montant; else envoi+=montant;
-        }
-      }
+      if(isToday(v)){var montant=Number(v.montant||0);if((v.type||'').toLowerCase().includes('retrait')){if(isEnCours(v))retraitCours+=montant;else retrait+=montant;}else{if(isEnCours(v))envoiCours+=montant;else envoi+=montant;}}
       var col='#ffbb00';if(isValide(v))col='#28a745';if((v.statut||'').toLowerCase().includes('annul'))col='#dc3545';
-      var preuveUrl = v.preuve_url || v.preuve_base64 || '';
-      var hasPreuve = !!preuveUrl;
-      var preuveHtml = '';
-      if(hasPreuve){
-        preuveHtml = `<div class="preuve-zone show"><div style="font-size:10px;color:#0f0;font-weight:800;margin-bottom:4px">✅ PREUVE D'ENVOI DISPONIBLE ${v.preuve_date_fr?' - '+v.preuve_date_fr:''}</div><img src="${preuveUrl}" class="preuve-img-mini" onclick="openViewer('${preuveUrl}','Transfert ${v.montant}F - ${v.date}')" onerror="this.style.display='none'"><button class="btn-voir-preuve" onclick="openViewer('${preuveUrl}','Transfert ${v.montant}F - ${v.date}')">📸 VOIR PREUVE EN GRAND</button><a href="${preuveUrl}" download="preuve_${ch.key}.jpg" target="_blank" style="display:block;text-align:center;font-size:9px;color:#0d6efd;margin-top:4px">⬇ Télécharger la preuve</a></div>`;
-      } else {
-        if(isValide(v)){ preuveHtml = `<div style="font-size:9px;color:#aaa;margin-top:6px">⏳ Preuve en cours d'envoi par l'admin...</div>`; } else { preuveHtml = `<div style="font-size:9px;color:#666;margin-top:6px">⌛ En attente de validation</div>`; }
-      }
-      h=`<div class="item" style="border-left-color:${col}"><div style="display:flex;justify-content:space-between;width:100%"><div><b>${v.type||'Transfert'} - ${v.pays||v.numero_decaissement||''}</b> ${hasPreuve?'<span class="badge-preuve">📸 PREUVE</span>':''}<br><small>${v.numero_complet||v.numero_decaissement} - ${v.date}</small></div><div style="text-align:right"><b>${v.montant}F</b><br><span style="background:${col};color:#fff;padding:2px 6px;border-radius:4px;font-size:10px">${v.statut}</span></div></div>${preuveHtml}</div>`+h;
+      var preuveUrl=v.preuve_url||v.preuve_base64||'';var hasPreuve=!!preuveUrl;var preuveHtml='';
+      if(hasPreuve){preuveHtml='<div class="preuve-zone show"><div style="font-size:10px;color:#0f0;font-weight:800;margin-bottom:4px">✅ PREUVE D\'ENVOI DISPONIBLE</div><img src="'+preuveUrl+'" class="preuve-img-mini" onclick="openViewer(\''+preuveUrl+'\',\'Transfert '+v.montant+'F\')"><button class="btn-voir-preuve" onclick="openViewer(\''+preuveUrl+'\',\'Transfert '+v.montant+'F\')">📸 VOIR PREUVE EN GRAND</button></div>';}
+      else{if(isValide(v)){preuveHtml='<div style="font-size:9px;color:#aaa;margin-top:6px">⏳ Preuve en cours...</div>';}else{preuveHtml='<div style="font-size:9px;color:#666;margin-top:6px">⌛ En attente de validation</div>';}}
+      h='<div class="item" style="border-left-color:'+col+'"><div style="display:flex;justify-content:space-between;width:100%"><div><b>'+(v.type||'Transfert')+' - '+(v.pays||v.numero_decaissement||'')+'</b><br><small>'+(v.numero_complet||v.numero_decaissement)+' - '+v.date+'</small></div><div style="text-align:right"><b>'+v.montant+'F</b><br><span style="background:'+col+';color:#fff;padding:2px 6px;border-radius:4px;font-size:10px">'+v.statut+'</span></div></div>'+preuveHtml+'</div>'+h;
     });
-    c.innerHTML=h;
-    updateDailyUI(envoi,envoiCours,retrait,retraitCours);
+    c.innerHTML=h;updateDailyUI(envoi,envoiCours,retrait,retraitCours);
   });
 }
 function handleEnvoi(){
   if(etapeEnvoi===1){
-    var sel=document.getElementById('transfert-pays'); var pays=sel.options[sel.selectedIndex].getAttribute('data-pays');
-    var num=document.getElementById('transfert-numero').value.trim(); var m=Number(document.getElementById('transfert-montant').value);
-    if(!num) return showAlert('Numéro bénéficiaire requis'); if(!m||m<100) return showAlert('Montant >=100'); if(solde<m) return showAlert('Solde insuffisant');
-    document.getElementById('detail-envoi').innerHTML=`Pays: <b>${pays}</b><br>Numero: <b>+${sel.value}${num}</b><br>Montant: <b>${m}F</b>`;
+    var sel=document.getElementById('transfert-pays');var pays=sel.options[sel.selectedIndex].getAttribute('data-pays');
+    var num=document.getElementById('transfert-numero').value.trim();var m=Number(document.getElementById('transfert-montant').value);
+    if(!num)return showAlert('Numéro bénéficiaire requis');if(!m||m<100)return showAlert('Montant >=100');if(solde<m)return showAlert('Solde insuffisant');
+    document.getElementById('detail-envoi').innerHTML='Pays: <b>'+pays+'</b><br>Numero: <b>+'+sel.value+num+'</b><br>Montant: <b>'+m+'F</b>';
     document.getElementById('warning-envoi').style.display='block';document.getElementById('btn-envoi').innerText='Valider Envoi';document.getElementById('btn-envoi').className='btn btn-valid';etapeEnvoi=2;
-  } else { executerEnvoi(); }
+  }else{executerEnvoi();}
 }
-
-function getCommissionRetraitCalc(m){ if(m<=5000)return 45; if(m<=10000)return 76; if(m<=20000)return 125; if(m<=50000)return 275; if(m<=100000)return 387; if(m<=200000)return 1170; return 1170; }
-function getCommissionEnvoiCalc(m,reseau){ var r=(reseau||'').toUpperCase();
-  if(m<=500000){ if(r.includes('CELTIS'))return Math.round(m*0.00302); return Math.round(m*0.0033); }
-  if(m<=2000000){ if(r.includes('MTN'))return 1628; if(r.includes('MOOV'))return Math.round(m*0.004); if(r.includes('CELTIS'))return Math.round(m*0.00302); return Math.round(m*0.0033); }
-  if(r.includes('MTN'))return 1628; if(r.includes('MOOV'))return Math.round(m*0.004); if(r.includes('CELTIS'))return Math.round(m*0.00302); return Math.round(m*0.0033); }
-async function getDailyTransfert(uid, typeRecherche){
-  var snap = await db.ref('commandes_transferts').orderByChild('client_id').equalTo(uid).once('value');
-  var valide=0, enCours=0;
-  snap.forEach(ch=>{ var v=ch.val(); if(!isToday(v)) return;
-    var t=(v.type||'').toLowerCase().includes('retrait')?'retrait':'envoi';
-    if(t!==typeRecherche) return;
-    var m=Number(v.montant||0);
-    if(isEnCours(v)) enCours+=m; else if(!String(v.statut||'').toLowerCase().includes('annul')) valide+=m; });
-  return {valide:valide, enCours:enCours};
+function getCommissionRetraitCalc(m){if(m<=5000)return 45;if(m<=10000)return 76;if(m<=20000)return 125;if(m<=50000)return 275;if(m<=100000)return 387;if(m<=200000)return 1170;return 1170;}
+function getCommissionEnvoiCalc(m,reseau){var r=(reseau||'').toUpperCase();if(m<=500000){if(r.includes('CELTIS'))return Math.round(m*0.00302);return Math.round(m*0.0033);}if(m<=2000000){if(r.includes('MTN'))return 1628;if(r.includes('MOOV'))return Math.round(m*0.004);if(r.includes('CELTIS'))return Math.round(m*0.00302);return Math.round(m*0.0033);}if(r.includes('MTN'))return 1628;if(r.includes('MOOV'))return Math.round(m*0.004);if(r.includes('CELTIS'))return Math.round(m*0.00302);return Math.round(m*0.0033);}
+async function getDailyTransfert(uid,typeRecherche){
+  var snap=await db.ref('commandes_transferts').orderByChild('client_id').equalTo(uid).once('value');
+  var valide=0,enCours=0,nbEnCours=0;
+  snap.forEach(ch=>{var v=ch.val();if(!isToday(v))return;var t=(v.type||'').toLowerCase().includes('retrait')?'retrait':'envoi';if(t!==typeRecherche)return;var m=Number(v.montant||0);if(isEnCours(v)){enCours+=m;nbEnCours++;}else if(!String(v.statut||'').toLowerCase().includes('annul'))valide+=m;});
+  return {valide:valide,enCours:enCours,nbEnCours:nbEnCours};
 }
 async function executerEnvoi(){
-  var sel=document.getElementById('transfert-pays'); var indicatif=sel.value; var paysNom=sel.options[sel.selectedIndex].getAttribute('data-pays');
-  var reseau=document.getElementById('transfert-reseau').value; var numeroSans=document.getElementById('transfert-numero').value.trim(); var montant=Number(document.getElementById('transfert-montant').value); var motif=document.getElementById('transfert-motif').value.trim(); var wa=document.getElementById('transfert-wa').value.trim();
-  if(_lock) return; _lock=true; document.getElementById('btn-envoi').innerText='Traitement...';
+  var sel=document.getElementById('transfert-pays');var indicatif=sel.value;var paysNom=sel.options[sel.selectedIndex].getAttribute('data-pays');
+  var reseau=document.getElementById('transfert-reseau').value;var numeroSans=document.getElementById('transfert-numero').value.trim();var montant=Number(document.getElementById('transfert-montant').value);var motif=document.getElementById('transfert-motif').value.trim();var wa=document.getElementById('transfert-wa').value.trim();
+  if(_lock)return;_lock=true;document.getElementById('btn-envoi').innerText='Traitement...';
   try{
     await db.ref('clients/'+uid).update({solde:solde-montant});
     let numeroComplet='+'+indicatif+numeroSans;
     let full={type:'Envoi',client_id:uid,client_nom:userNom,pays:paysNom,pays_code:indicatif,reseau:reseau,numero_complet:numeroComplet,montant:montant,motif:motif||'Non précisé',whatsapp_client:wa||'Non précisé',date:new Date().toLocaleString('fr-FR'),createdAt:Date.now(),statut:'en cours'};
     await db.ref('commandes_transferts').push().set(full);
-
-var dailyE = await getDailyTransfert(uid,'envoi');
-var comE = getCommissionEnvoiCalc(montant, reseau);
-var convId=[uid,ADMIN_UID].sort().join('_');
-var texteEnvoi = buildTexteEnvoi(full, dailyE, comE);
-await db.ref('conversations/'+convId+'/messages').push().set({
-  senderId:uid, senderNom:userNom, type:'text',
-  texte: texteEnvoi,
-  createdAt:Date.now()
-});
-
-await db.ref('notifications/'+ADMIN_UID).push({titre:"Nouveau Transfert Envoi",message:montant+"F vers "+numeroComplet+" - Client:"+uid+" ("+userNom+")",date:full.date,createdAt:Date.now(),type:'commande_transfert',from_id:uid,from_nom:userNom,convId:convId,lu:false});
-
-    pushJS(ADMIN_UID, "ENVOI "+montant+"F - "+uid, "TRANSFERT ENVOI\nCLIENT: "+uid+" ("+userNom+")\nNUM BENEF: "+numeroComplet+"\nMONTANT: "+montant+"F\nMOTIF: "+(motif||'Facultatif'));
-    lastCommandeType='Envoi';
-    lastCommandeTexte = texteEnvoi;
+    var dailyE=await getDailyTransfert(uid,'envoi');
+    var comE=getCommissionEnvoiCalc(montant,reseau);
+    var convId=[uid,ADMIN_UID].sort().join('_');
+    var texteEnvoi=buildTexteEnvoi(full,dailyE,comE);
+    try{await db.ref('conversations/'+convId+'/messages').push().set({senderId:uid,senderNom:userNom,type:'text',texte:texteEnvoi,createdAt:Date.now()});}catch(e){console.log(e);}
+    try{await db.ref('notifications/'+ADMIN_UID).push({titre:"Nouveau Transfert Envoi",message:montant+"F vers "+numeroComplet+" - Client:"+uid+" ("+userNom+")",date:full.date,createdAt:Date.now(),type:'commande_transfert',from_id:uid,from_nom:userNom,convId:convId,lu:false});}catch(e){}
+    try{await pushJS(ADMIN_UID,"ENVOI "+montant+"F - "+uid,"TRANSFERT ENVOI\nCLIENT: "+uid+" ("+userNom+")\nNUM BENEF: "+numeroComplet+"\nMONTANT: "+montant+"F");}catch(e){}
+    lastCommandeType='Envoi';lastCommandeTexte=texteEnvoi;
     document.getElementById('transfert-numero').value='';document.getElementById('transfert-montant').value='';document.getElementById('transfert-motif').value='';document.getElementById('transfert-wa').value='';
-    document.getElementById('warning-envoi').style.display='none';document.getElementById('btn-envoi').innerText='Continuer';document.getElementById('btn-envoi').className='btn btn-envoi';etapeEnvoi=1;
-    _lock=false;
-    proposerSupportMessagerie(dailyE, comE, 'Envoi', full);
-  }catch(e){showAlert(e.message);_lock=false;}
+    document.getElementById('warning-envoi').style.display='none';document.getElementById('btn-envoi').innerText='Continuer';document.getElementById('btn-envoi').className='btn btn-envoi';etapeEnvoi=1;_lock=false;
+    proposerSupportMessagerie(dailyE,comE,'Envoi',full);
+  }catch(e){showAlert(e.message);_lock=false;document.getElementById('btn-envoi').innerText='Continuer';}
 }
+/* === RETRAIT / DECAISSEMENT CORRIGÉ === */
 function handleRetrait(){
   if(etapeRetrait===1){
-    var num=document.getElementById('retrait-numero').value.trim(); var m=Number(document.getElementById('retrait-montant').value);
-    if(!num) return showAlert('Numéro décaissement requis'); if(!m||m<100) return showAlert('Montant >=100');
-    document.getElementById('detail-retrait').innerHTML=`Numero décaissement: <b>${num}</b><br>Montant: <b>${m}F</b><br><span style="color:#0f0">Retrait gratuit</span>`;
+    var num=document.getElementById('retrait-numero').value.trim();var m=Number(document.getElementById('retrait-montant').value);
+    if(!num)return showAlert('Numéro décaissement requis');if(!m||m<100)return showAlert('Montant >=100');
+    var numFull=normalizeNumero(num);
+    if(numFull.length!==10)return showAlert('Numéro Bénin invalide : 01 + 8 chiffres = 10 chiffres');
+    document.getElementById('detail-retrait').innerHTML='Numero décaissement: <b>'+numFull+'</b> ('+getOperateur(numFull)+')<br>Montant: <b>'+m+'F</b><br><span style="color:#0f0">Retrait gratuit</span>';
     document.getElementById('warning-retrait').style.display='block';document.getElementById('btn-retrait').innerText='Valider Retrait';document.getElementById('btn-retrait').className='btn btn-valid';etapeRetrait=2;
-  } else { executerRetrait(); }
+  }else{executerRetrait();}
 }
 async function executerRetrait(){
-  var num=document.getElementById('retrait-numero').value.trim(); var montant=Number(document.getElementById('retrait-montant').value); var motif=document.getElementById('retrait-motif').value.trim(); var wa=document.getElementById('retrait-wa').value.trim();
-  if(_lock) return; _lock=true; document.getElementById('btn-retrait').innerText='Traitement...';
+  var numRaw=document.getElementById('retrait-numero').value.trim();
+  var num=normalizeNumero(numRaw);
+  var montant=Number(document.getElementById('retrait-montant').value);
+  var motif=document.getElementById('retrait-motif').value.trim();
+  var wa=document.getElementById('retrait-wa').value.trim();
+  if(_lock)return;_lock=true;document.getElementById('btn-retrait').innerText='Traitement...';
   try{
-    let full={type:'Retrait',client_id:uid,client_nom:userNom,numero_decaissement:num,montant:montant,motif:motif||'Non précisé',whatsapp_client:wa||'Non précisé',date:new Date().toLocaleString('fr-FR'),createdAt:Date.now(),statut:'en cours'};
+    let full={type:'Retrait',client_id:uid,client_nom:userNom,numero_decaissement:num,numero_complet:num,reseau:getOperateur(num),montant:montant,motif:motif||'Non précisé',whatsapp_client:wa||'Non précisé',date:new Date().toLocaleString('fr-FR'),createdAt:Date.now(),statut:'en cours'};
     await db.ref('commandes_transferts').push().set(full);
-
-var dailyR = await getDailyTransfert(uid,'retrait');
-var comR = getCommissionRetraitCalc(montant);
-var convId2=[uid,ADMIN_UID].sort().join('_');
-var texteRetrait = buildTexteRetrait(full, dailyR, comR);
-await db.ref('conversations/'+convId2+'/messages').push().set({
-  senderId:uid, senderNom:userNom, type:'text',
-  texte: texteRetrait,
-  createdAt:Date.now()
-});
-
-await db.ref('notifications/'+ADMIN_UID).push({titre:"Nouveau Retrait",message:montant+"F - Client:"+uid+" ("+userNom+")",date:full.date,createdAt:Date.now(),type:'commande_transfert',from_id:uid,from_nom:userNom,convId:convId2,lu:false});
-    pushJS(ADMIN_UID, "RETRAIT "+montant+"F - "+uid, "TRANSFERT RETRAIT\nCLIENT: "+uid+" ("+userNom+")\nNUM DECAISSEMENT: "+num+"\nMONTANT: "+montant+"F\nMOTIF: "+(motif||'Facultatif'));
-    lastCommandeType='Retrait';
-    lastCommandeTexte = texteRetrait;
+    var dailyR=await getDailyTransfert(uid,'retrait');
+    var comR=getCommissionRetraitCalc(montant);
+    var convId2=[uid,ADMIN_UID].sort().join('_');
+    var texteRetrait=buildTexteRetrait(full,dailyR,comR);
+    try{await db.ref('conversations/'+convId2+'/messages').push().set({senderId:uid,senderNom:userNom,type:'text',texte:texteRetrait,createdAt:Date.now()});}catch(e){console.log('messagerie retrait',e);}
+    try{await db.ref('notifications/'+ADMIN_UID).push({titre:"Nouveau Retrait",message:montant+"F vers "+num+" - Client:"+uid+" ("+userNom+")",date:full.date,createdAt:Date.now(),type:'commande_transfert',from_id:uid,from_nom:userNom,convId:convId2,lu:false});}catch(e){console.log('notif retrait',e);}
+    try{await pushJS(ADMIN_UID,"RETRAIT "+montant+"F - "+uid,"TRANSFERT RETRAIT - DECAISSEMENT\nCLIENT: "+uid+" ("+userNom+")\nNUM DECAISSEMENT: "+num+"\nMONTANT: "+montant+"F\nUSSD: "+getUSSDTransfert(full));}catch(e){console.log('onesignal retrait',e);}
+    lastCommandeType='Retrait';lastCommandeTexte=texteRetrait;
     document.getElementById('retrait-numero').value='';document.getElementById('retrait-montant').value='';document.getElementById('retrait-motif').value='';document.getElementById('retrait-wa').value='';
-    document.getElementById('warning-retrait').style.display='none';document.getElementById('btn-retrait').innerText='Continuer';document.getElementById('btn-retrait').className='btn btn-retrait';etapeRetrait=1;
-    _lock=false;
-    proposerSupportMessagerie(dailyR, comR, 'Retrait', full);
-  }catch(e){showAlert(e.message);_lock=false;}
+    document.getElementById('warning-retrait').style.display='none';document.getElementById('btn-retrait').innerText='Continuer';document.getElementById('btn-retrait').className='btn btn-retrait';etapeRetrait=1;_lock=false;
+    proposerSupportMessagerie(dailyR,comR,'Retrait',full);
+  }catch(e){showAlert('Erreur retrait: '+e.message);_lock=false;document.getElementById('btn-retrait').innerText='Continuer';}
 }
-firebase.auth().onAuthStateChanged(function(user){ if(user){ init(); } else { firebase.auth().signInAnonymously(); } });
+firebase.auth().onAuthStateChanged(function(user){if(user){init();}else{firebase.auth().signInAnonymously();}});
 </script>
-<script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script></body>
+</body>
 </html>
