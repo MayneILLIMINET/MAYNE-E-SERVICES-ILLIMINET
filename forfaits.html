@@ -1,27 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr">
-<head><style>
-@font-face {
-  font-family: "Optimistic";
-  font-style: normal;
-  font-weight: 400 600;
-  font-display: swap;
-  src: url("/fonts/OptimisticAI_VF_Optimized.woff2") format("woff2");
-}
-@font-face {
-  font-family: "Optimistic Mono";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("/fonts/OptimisticMono_W_TextRegular.woff2") format("woff2");
-}
-:where(html) {
-  font-family: "Optimistic", system-ui, sans-serif;
-}
-:where(code, pre, kbd, samp) {
-  font-family: "Optimistic Mono", ui-monospace, monospace;
-}
-</style>
+<head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Forfait & Crédit MAYNE</title>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
@@ -46,41 +25,26 @@ body{background:#f5000;color:#fff;display:flex;justify-content:center}
 .modal-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:9999;padding:15px}
 .modal-box{background:#1e1e1e;color:#fff;padding:20px;border-radius:10px;max-width:320px;width:100%;text-align:center}
 .modal-btn{flex:1;padding:12px;border:none;border-radius:8px;font-weight:bold;cursor:pointer;font-size:13px}
-.btn-yes{background:#2b8a3e;color:#fff}
-.btn-no{background:#555;color:#fff}
-.btn-retour{background:#fff;color:#111;width:100%;margin-top:8px}
+.btn-yes{background:#2b8a3e;color:#fff}.btn-no{background:#555;color:#fff}.btn-retour{background:#fff;color:#111;width:100%;margin-top:8px}
 .modal-btns{display:flex;gap:8px;margin-top:12px}
 .daily-box{background:#000;border:2px solid #ff5000;border-radius:14px;padding:12px;margin:12px 16px;font-size:13px;line-height:1.6}
-.daily-box b{color:#ffeb3b}
-.daily-row{display:flex;justify-content:space-between}
+.daily-box b{color:#ffeb3b}.daily-row{display:flex;justify-content:space-between}
 </style>
 </head>
 <body>
 <div class="app">
-<div id="global-notif" style="display:none;position:fixed;top:15px;left:50%;transform:translateX(-50%);z-index:99999;background:#008000;color:#fff;padding:12px 18px;font-weight:bold;text-align:center;border-radius:8px;box-shadow:0 4px 15px rgba(0,0,0,.4);"></div>
-
+<div id="global-notif" style="display:none;position:fixed;top:15px;left:50%;transform:translateX(-50%);z-index:99999;background:#008000;color:#fff;padding:12px 18px;font-weight:bold;text-align:center;border-radius:8px;"></div>
 <div class="top"><div style="display:flex;gap:10px;align-items:center"><div class="avatar" id="av">M</div><div><b id="uname">Chargement...</b><br><span id="uemail" style="font-size:11px;color:#aaa"></span></div></div><button class="bnav" id="btn-notif" onclick="location.href='notifications.html'">NOTIF🔔</button></div>
-
-<div class="card">
-<div style="font-size:12px;color:#a8c0b6">Solde Principal</div>
-<div class="montant" id="solde">0.00 XOF</div>
-<div style="font-size:12px;color:#aaa">BONUS: <b id="com">0 XOF</b></div>
-</div>
-
+<div class="card"><div style="font-size:12px;color:#a8c0b6">Solde Principal</div><div class="montant" id="solde">0.00 XOF</div><div style="font-size:12px;color:#aaa">BONUS: <b id="com">0 XOF</b></div></div>
 <div class="daily-box" id="daily-box">
   <div style="text-align:center;font-weight:900;margin-bottom:4px">📊 <span id="daily-date">Aujourd'hui</span></div>
   <div class="daily-row"><span>📱 Forfait total :</span><b id="daily-forfait">0F + (0F en cours)</b></div>
   <div style="font-size:11px;color:#aaa;text-align:center;margin-top:4px" id="daily-hier">Hier : —</div>
 </div>
-
 <div class="card">
 <h3>Forfait & Crédit</h3>
 <label style="font-size:12px">Réseau</label>
-<select id="forfait-reseau" class="select">
-<option value="MTN">MTN</option>
-<option value="MOOV">MOOV</option>
-<option value="CELTIS">CELTIS</option>
-</select>
+<select id="forfait-reseau" class="select"><option value="MTN">MTN</option><option value="MOOV">MOOV</option><option value="CELTIS">CELTIS</option></select>
 <label style="font-size:12px;margin-top:8px;display:block">Motif</label>
 <select id="forfait-motif" class="select">
 <option value="CREDIT SIMPLE">CRÉDIT SIMPLE</option>
@@ -89,28 +53,16 @@ body{background:#f5000;color:#fff;display:flex;justify-content:center}
 <option value="APPEL ET INTERNET">APPEL ET INTERNET</option>
 <option value="ILLIMITE">ILLIMITÉ</option>
 </select>
-<input id="forfait-numero" class="input" placeholder="Numéro bénéficiaire">
+<input id="forfait-numero" class="input" placeholder="Numéro bénéficiaire 01xxxxxxxx">
 <input id="forfait-montant" type="number" class="input" placeholder="Montant">
 <input id="forfait-wa" class="input" placeholder="Numéro WhatsApp (facultatif)">
 <button class="btn" id="btnValider" onclick="executerForfait()">Acheter maintenant</button>
 <div id="forfait-status" style="margin-top:8px;font-size:12px;display:none;text-align:center"></div>
 </div>
-
-<div class="list" id="histo-block">
-<h3>Mon historique Forfait</h3>
-<div id="histo">Aucun achat</div>
+<div class="list" id="histo-block"><h3>Mon historique Forfait</h3><div id="histo">Aucun achat</div></div>
 </div>
-</div>
-
-<div class="bottom">
-<button class="bnav" onclick="location.href='index.html'">🏠 ACCUEIL</button>
-<button class="bnav" onclick="location.href='epargne.html'">EPARGNE⭐</button>
-<button class="bnav" onclick="location.href='p2p.html'">P2P🚀</button>
-<button class="bnav active">FORFAIT📱</button>
-</div>
-
+<div class="bottom"><button class="bnav" onclick="location.href='index.html'">🏠 ACCUEIL</button><button class="bnav" onclick="location.href='epargne.html'">EPARGNE⭐</button><button class="bnav" onclick="location.href='p2p.html'">P2P🚀</button><button class="bnav active">FORFAIT📱</button></div>
 <div id="custom-alert" class="modal-overlay"><div class="modal-box"><div id="alert-msg"></div><button class="modal-btn btn-yes" style="margin-top:10px" onclick="hideAlert()">OK</button></div></div>
-
 <div id="custom-confirm" class="modal-overlay" onclick="if(event.target===this) doRetour()">
   <div class="modal-box">
     <div id="confirm-msg" style="font-size:15px;line-height:1.6"></div>
@@ -122,7 +74,6 @@ body{background:#f5000;color:#fff;display:flex;justify-content:center}
     <div style="font-size:11px;color:#aaa;margin-top:8px">Ou clique dans le vide pour revenir</div>
   </div>
 </div>
-
 <script>
 var cfg={apiKey:"AIzaSyDR0zDiGxisp4G-CDjltu8VFmxMMFjXI9E",authDomain:"mayneilliminetdb.firebaseapp.com",databaseURL:"https://mayneilliminetdb-default-rtdb.firebaseio.com",projectId:"mayneilliminetdb"};
 if(!firebase.apps.length)firebase.initializeApp(cfg);
@@ -135,222 +86,100 @@ var WEBHOOK_URL='https://script.google.com/macros/s/AKfycbwasVyjf7iuYpMoonjNy-by
 var ONESIGNAL_WEBHOOK='https://script.google.com/macros/s/AKfycbzoM5bqwSZm83RtFHaJK58ByQCqByYc2hCk58GA-97h0FTsC4cqca12cj38w0tf7jxv/exec';
 var lastCommandeTexte='';
 var lastCommandeData=null;
-
 function showAlert(m){document.getElementById('alert-msg').innerText=m;document.getElementById('custom-alert').style.display='flex';}
 function hideAlert(){document.getElementById('custom-alert').style.display='none';}
 function showConfirm(m,cb){confirmCallback=cb;document.getElementById('confirm-msg').innerHTML=m;document.getElementById('custom-confirm').style.display='flex';}
 function doConfirm(y){document.getElementById('custom-confirm').style.display='none';if(confirmCallback)confirmCallback(y);}
-function doRetour(){
-  document.getElementById('custom-confirm').style.display='none';
-  confirmCallback=null;
-  afficherSucces('forfait-status');
-  var h=document.getElementById('histo-block');
-  if(h) h.scrollIntoView({behavior:'smooth'});
-}
-function envoyerAlerte(service,data){
-  try{
-    var p={service:service,id:Date.now(),data:Object.assign({},data,{client_nom:userNom,client_id:uid})};
-    fetch(WEBHOOK_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},body:JSON.stringify(p)});
-  }catch(e){}
-}
+function doRetour(){document.getElementById('custom-confirm').style.display='none';confirmCallback=null;afficherSucces('forfait-status');var h=document.getElementById('histo-block');if(h)h.scrollIntoView({behavior:'smooth'});}
+function envoyerAlerte(service,data){try{var p={service:service,id:Date.now(),data:data};fetch(WEBHOOK_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},body:JSON.stringify(p)});}catch(e){}}
 function afficherSucces(id){const m='commande envoyée avec succès!';const t=document.getElementById('global-notif');t.innerText='✅ '+m;t.style.display='block';setTimeout(()=>t.style.display='none',20000);const e=document.getElementById(id);if(e){e.innerText=m+' - Suis ton statut dans l\'historique ci-dessous';e.style.display='block';e.style.color='#006400';}}
-
-/* === USSD MTN - DETECTION PAR RESEAU OU PAR PREFIXE NUMERO === */
-var MTN_PREFIXES = ['97','96','91','90','69','67','66','62','61','59','57','56','54','53','52','51','50','46','42'];
-function normalizeNumeroMTN(numero){
-  var n = String(numero||'').replace(/[^0-9]/g,'');
-  if(n.startsWith('229')) n = n.slice(3);
-  if(n.length===8) n = '01'+n;
-  return n;
-}
-function isMTNNumero(numero){
-  var n = normalizeNumeroMTN(numero);
-  if(n.length!==10 || !n.startsWith('01')) return false;
-  return MTN_PREFIXES.indexOf(n.slice(2,4))!==-1;
-}
-function isMTNForfait(d){
-  var op = String(d.operateur||d.reseau||'').toUpperCase();
-  if(op.indexOf('MTN')!==-1) return true;
-  return isMTNNumero(d.numero_beneficiaire||d.numero||'');
-}
+/* === USSD MTN + MOOV - BENIN 01 + 8 CHIFFRES === */
+var MTN_PREFIXES=['97','96','91','90','69','67','66','62','61','59','57','56','54','53','52','51','50','46','42'];
+var MOOV_PREFIXES=['99','98','95','94','68','65','64','63','58','55'];
+function normalizeNumero(numero){var n=String(numero||'').replace(/[^0-9]/g,'');if(n.startsWith('229'))n=n.slice(3);if(n.length===8)n='01'+n;return n;}
+function getOperateur(numero){var n=normalizeNumero(numero);if(n.length!==10||!n.startsWith('01'))return 'INCONNU';var p=n.slice(2,4);if(MTN_PREFIXES.includes(p))return 'MTN';if(MOOV_PREFIXES.includes(p))return 'MOOV';return 'AUTRE';}
 function getUSSDForfait(d){
-  var numeroFull = normalizeNumeroMTN(d.numero_beneficiaire||d.numero||'');
-  // Numéro complet avec 01 gardé partout : 0159415617 (jamais 59415617)
-  var montant = Number(d.montant||0);
-  var motif = String(d.motif||d.type||'').toUpperCase();
-  if(!isMTNForfait(d)) return '— (Pas MTN, pas de code USSD)';
-  if(motif.indexOf('FORFAIT APPEL')!==-1 || motif.indexOf('APPEL ET INTERNET')!==-1){
-    var opt = montant<=500 ? 1 : 2;
-    return '*840*173*'+opt+'*'+numeroFull+'#';
+  var numeroFull=normalizeNumero(d.numero_beneficiaire||d.numero||'');
+  var montant=Number(d.montant||0);
+  var motif=String(d.motif||d.type||'').toUpperCase();
+  var op=getOperateur(numeroFull);
+  if(String(d.operateur||d.reseau||'').toUpperCase().includes('MOOV'))op='MOOV';
+  if(op==='MOOV'){
+    if(motif.includes('CREDIT'))return '*811*3*2*'+numeroFull+'*'+montant+'#';
+    if(motif.includes('APPEL'))return '*173*1*'+montant+'*'+numeroFull+'*2#';
+    if(motif.includes('INTERNET')||motif.includes('ILLIMITE')||motif.includes('ILLIMIT'))return '*123*8*'+numeroFull+'*'+montant+'#';
   }
-  if(motif.indexOf('CREDIT')!==-1 || motif.indexOf('CRÉDIT')!==-1){
-    return '*840*50*'+numeroFull+'*'+montant+'#';
+  if(op==='MTN'){
+    if(motif.includes('FORFAIT APPEL')||motif.includes('APPEL ET INTERNET')){var opt=montant<=500?1:2;return '*840*173*'+opt+'*'+numeroFull+'#';}
+    if(motif.includes('CREDIT'))return '*840*50*'+numeroFull+'*'+montant+'#';
+    if(motif.includes('INTERNET VOLUME')||motif.includes('INTERNET')){var opt2=montant<=500?1:2;return '*840*123*'+opt2+'*'+numeroFull+'#';}
+    if(motif.includes('ILLIMITE')||motif.includes('ILLIMIT'))return '*840*123*4*'+numeroFull+'#';
   }
-  if(motif.indexOf('INTERNET VOLUME')!==-1 || motif.indexOf('INTERNET')!==-1){
-    var opt2 = montant<=500 ? 1 : 2;
-    return '*840*123*'+opt2+'*'+numeroFull+'#';
-  }
-  if(motif.indexOf('ILLIMITE')!==-1 || motif.indexOf('ILLIMIT')!==-1){
-    return '*840*123*4*'+numeroFull+'#';
-  }
-  return '—';
+  return '— (Pas MTN/MOOV)';
 }
-
-/* === TEXTE UNIQUE : MESSAGERIE AUTO = WHATSAPP = MESSAGERIE MANUELLE === */
-function buildTexteForfait(d, daily, com){
-  var ussd = getUSSDForfait(d);
-  return `📱 FORFAIT
-Reseau:${d.operateur}
-Motif:${d.motif}
-Numero:${d.numero_beneficiaire}
-Montant:${d.montant}F
-Client:${userNom} (${uid})
-WA:${d.whatsapp_client||'non fourni'}
-
-📲 CODE USSD MTN : ${ussd}
-
-📊 CALCUL DU JOUR - FORFAIT SEULEMENT :
-Forfait validé ${daily.valide}F + ${daily.enCours}F en cours
-
-👑 COMMISSION SI TU VALIDES : ${com}F (4%)
-
-📌 Statut : en cours`;
+function buildTexteForfait(d,daily,com){
+  var ussd=getUSSDForfait(d);
+  var nb=daily.nbEnCours||0;
+  var comTotale=com+nb;
+  return '📱 FORFAIT\nReseau:'+d.operateur+' ('+getOperateur(d.numero_beneficiaire)+')\nMotif:'+d.motif+'\nNumero:'+d.numero_beneficiaire+'\nMontant:'+d.montant+'F\nClient:'+userNom+' ('+uid+')\nWA:'+(d.whatsapp_client||'non fourni')+'\n\n📲 CODE USSD '+getOperateur(d.numero_beneficiaire)+' : '+ussd+'\n\n📊 CALCUL DU JOUR - FORFAIT SEULEMENT :\nForfait validé '+daily.valide+'F + '+daily.enCours+'F en cours\n\n👑 COMMISSION : '+com+'F + '+nb+' en cours = '+comTotale+'F total\n\n📌 Statut : en cours';
 }
-
-/* === SUPPORT : PAS BESOIN = MESSAGERIE / OUI = WHATSAPP / RETOUR = HISTORIQUE === */
-async function proposerSupport(s,d,cb, daily, com){
-  // Si daily/com ne sont pas fournis, on les calcule ici pour que WhatsApp ait EXACTEMENT le même calcul que la messagerie auto
-  if(!daily || com===undefined || com===null){
-    daily = await getDailyForfait(uid);
-    com = getCommissionForfaitCalc(Number(d.montant||0));
-  }
-  // Texte WhatsApp = texte messagerie auto, à l'identique
-  var txt = buildTexteForfait(d, daily, com);
-  lastCommandeTexte=txt;
-  lastCommandeData=d;
-  showConfirm('Contacter le personnel ?<br><span style="font-size:13px;color:#aaa">Pas besoin = <b style="color:#fff">Messagerie</b><br>Oui bien sûr = <b style="color:#25D366">WhatsApp</b></span>', function(yes){
-    if(yes){
-      var txtWA = lastCommandeTexte + '\n💬 Réponse personnel : Oui bien sûr → WhatsApp';
-      window.open('https://wa.me/'+WHATSAPP_ADMIN+'?text='+encodeURIComponent(txtWA),'_blank');
-      if(cb)cb();
-    }else{
-      var convId=[uid,ADMIN_UID].sort().join('_');
-      var texteMessagerie = lastCommandeTexte + '\n━━━━━━━━━━━━━━\n💬 Réponse personnel : Pas besoin → Messagerie';
-      localStorage.setItem('mayne_pending_admin_msg', JSON.stringify({convId:convId, adminId:ADMIN_UID, adminNom:ADMIN_NOM, texte:texteMessagerie}));
-      location.href='messagerie.html?conv='+convId+'&to='+ADMIN_UID;
-    }
+async function proposerSupport(s,d,cb,daily,com){
+  if(!daily||com===undefined||com===null){daily=await getDailyForfait(uid);com=getCommissionForfaitCalc(Number(d.montant||0));}
+  var txt=buildTexteForfait(d,daily,com);
+  lastCommandeTexte=txt;lastCommandeData=d;
+  showConfirm('Contacter le personnel ?<br><span style="font-size:13px;color:#aaa">Pas besoin = <b style="color:#fff">Messagerie</b><br>Oui bien sûr = <b style="color:#25D366">WhatsApp</b></span>',function(yes){
+    if(yes){var txtWA=lastCommandeTexte+'\n💬 Réponse personnel : Oui bien sûr → WhatsApp';window.open('https://wa.me/'+WHATSAPP_ADMIN+'?text='+encodeURIComponent(txtWA),'_blank');if(cb)cb();}
+    else{var convId=[uid,ADMIN_UID].sort().join('_');var texteMessagerie=lastCommandeTexte+'\n━━━━━━━━━━━━━━\n💬 Réponse personnel : Pas besoin → Messagerie';localStorage.setItem('mayne_pending_admin_msg',JSON.stringify({convId:convId,adminId:ADMIN_UID,adminNom:ADMIN_NOM,texte:texteMessagerie}));location.href='messagerie.html?conv='+convId+'&to='+ADMIN_UID;}
   });
 }
-
 async function pushJS(destId,titre,fullData){
   if(!destId)return;
-  try{
-    let msg = fullData? `📱 ${fullData.operateur} - ${fullData.type}\n📅 ${fullData.date}\n👤 ${fullData.client_id} (${fullData.client_nom})\n🔢 Num benef: ${fullData.numero_beneficiaire}\n💰 ${fullData.montant}F\n📞 WA: ${fullData.whatsapp_client}\n📌 ${fullData.statut}` : titre;
-    await fetch(ONESIGNAL_WEBHOOK,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},body:JSON.stringify({destId:destId,titre:titre,message:msg})});
-  }catch(e){}
+  try{let msg=fullData?'📱 '+fullData.operateur+' - '+fullData.type+'\n📅 '+fullData.date+'\n👤 '+fullData.client_id+' ('+fullData.client_nom+')\n🔢 Num benef: '+fullData.numero_beneficiaire+'\n💰 '+fullData.montant+'F\n📞 WA: '+fullData.whatsapp_client+'\n📌 '+fullData.statut:titre;await fetch(ONESIGNAL_WEBHOOK,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},body:JSON.stringify({destId:destId,titre:titre,message:msg})});}catch(e){}
 }
-
-/* === NOTIF ADMIN COMPLÈTE - CLOCHE + ONESIGNAL === */
-async function notifierAdminCommande(fullData, convId){
-  var titreNotif = userNom + " vous a envoyé une nouvelle commande !";
-  var texteNotif = "📱 FORFAIT " + fullData.montant + "F - " + fullData.operateur + " " + fullData.motif + " vers " + fullData.numero_beneficiaire + " - Clique pour répondre";
-  try{
-    await db.ref('notifications/'+ADMIN_UID).push({titre:titreNotif, message:texteNotif, date:fullData.date, createdAt:Date.now(), type:'commande_forfait', from_id:uid, from_nom:userNom, convId:convId, lu:false});
-  }catch(e){}
-  try{
-    await pushJS(ADMIN_UID, titreNotif, fullData);
-    await fetch(ONESIGNAL_WEBHOOK,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},body:JSON.stringify({destId:ADMIN_UID, titre:titreNotif, message:texteNotif})});
-  }catch(e){}
-  try{ envoyerAlerte('forfait_credit', fullData); }catch(e){}
+async function notifierAdminCommande(fullData,convId){
+  var titreNotif=userNom+" vous a envoyé une nouvelle commande !";
+  var texteNotif="📱 FORFAIT "+fullData.montant+"F - "+fullData.operateur+" "+fullData.motif+" vers "+fullData.numero_beneficiaire+" - Clique pour répondre";
+  try{await db.ref('notifications/'+ADMIN_UID).push({titre:titreNotif,message:texteNotif,date:fullData.date,createdAt:Date.now(),type:'commande_forfait',from_id:uid,from_nom:userNom,convId:convId,lu:false});}catch(e){}
+  try{await pushJS(ADMIN_UID,titreNotif,fullData);await fetch(ONESIGNAL_WEBHOOK,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},body:JSON.stringify({destId:ADMIN_UID,titre:titreNotif,message:texteNotif})});}catch(e){}
+  try{envoyerAlerte('forfait_credit',fullData);}catch(e){}
 }
-
-/* === CALCUL JOURNALIER FORFAIT + RESET 24H === */
-function dayKeyFromTs(ts){ var d=new Date(ts); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
-function todayKey(){ return dayKeyFromTs(Date.now()); }
-function isToday(v){
-  if(v.createdAt) return dayKeyFromTs(v.createdAt)===todayKey();
-  if(v.date){
-    var m=String(v.date).match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
-    if(m){ var k=m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0'); return k===todayKey(); }
-  }
-  return false;
+function dayKeyFromTs(ts){var d=new Date(ts);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function todayKey(){return dayKeyFromTs(Date.now());}
+function isToday(v){if(v.createdAt)return dayKeyFromTs(v.createdAt)===todayKey();if(v.date){var m=String(v.date).match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(m){var k=m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');return k===todayKey();}}return false;}
+function isEnCours(v){return String(v.statut||'').toLowerCase().includes('cours');}
+function isValide(v){var s=String(v.statut||'').toLowerCase();return s.includes('valid')||s.includes('trait')||s.includes('termin')||s.includes('fait');}
+function checkDailyReset(total,enCours){
+  var lastDay=localStorage.getItem('mayne_daily_forfait_last_day');var today=todayKey();
+  if(lastDay&&lastDay!==today){var hier=JSON.parse(localStorage.getItem('mayne_daily_forfait_'+lastDay)||'null');if(hier){localStorage.setItem('mayne_daily_forfait_hier',JSON.stringify({day:lastDay,total:hier.total,enCours:hier.enCours}));db.ref('daily_totals_forfait/'+lastDay).set({day:lastDay,total:hier.total,en_cours:hier.enCours,client_id:uid,client_nom:userNom,archive_le:Date.now()});}}
+  localStorage.setItem('mayne_daily_forfait_last_day',today);localStorage.setItem('mayne_daily_forfait_'+today,JSON.stringify({total:total,enCours:enCours}));
+  var hierData=JSON.parse(localStorage.getItem('mayne_daily_forfait_hier')||'null');var hierEl=document.getElementById('daily-hier');if(hierData&&hierEl)hierEl.textContent='Hier ('+hierData.day+') : Forfait '+hierData.total+'F + ('+hierData.enCours+'F en cours)';
+  var dateEl=document.getElementById('daily-date');if(dateEl)dateEl.textContent='Aujourd\'hui - '+new Date().toLocaleDateString('fr-FR',{day:'2-digit',month:'long',year:'numeric'});
 }
-function isEnCours(v){ return String(v.statut||'').toLowerCase().includes('cours'); }
-function isValide(v){ var s=String(v.statut||'').toLowerCase(); return s.includes('valid')||s.includes('trait')||s.includes('termin')||s.includes('fait'); }
-function checkDailyReset(total, enCours){
-  var lastDay=localStorage.getItem('mayne_daily_forfait_last_day');
-  var today=todayKey();
-  if(lastDay && lastDay!==today){
-    var hier=JSON.parse(localStorage.getItem('mayne_daily_forfait_'+lastDay)||'null');
-    if(hier){
-      localStorage.setItem('mayne_daily_forfait_hier', JSON.stringify({day:lastDay, total:hier.total, enCours:hier.enCours}));
-      db.ref('daily_totals_forfait/'+lastDay).set({day:lastDay, total:hier.total, en_cours:hier.enCours, client_id:uid, client_nom:userNom, archive_le:Date.now()});
-    }
-  }
-  localStorage.setItem('mayne_daily_forfait_last_day', today);
-  localStorage.setItem('mayne_daily_forfait_'+today, JSON.stringify({total:total, enCours:enCours}));
-  var hierData=JSON.parse(localStorage.getItem('mayne_daily_forfait_hier')||'null');
-  var hierEl=document.getElementById('daily-hier');
-  if(hierData && hierEl) hierEl.textContent='Hier ('+hierData.day+') : Forfait '+hierData.total+'F + ('+hierData.enCours+'F en cours)';
-  var dateEl=document.getElementById('daily-date');
-  if(dateEl) dateEl.textContent='Aujourd\'hui - '+new Date().toLocaleDateString('fr-FR',{day:'2-digit',month:'long',year:'numeric'});
-}
-function updateDailyUI(total, enCours){
-  document.getElementById('daily-forfait').textContent=total+'F + ('+enCours+'F en cours)';
-  checkDailyReset(total, enCours);
-}
-
+function updateDailyUI(total,enCours){document.getElementById('daily-forfait').textContent=total+'F + ('+enCours+'F en cours)';checkDailyReset(total,enCours);}
 async function init(){
   var u=JSON.parse(localStorage.getItem('mayne_current_user')||'null');
   if(!u||!u.phone){location.href='index.html';return;}
   uid=u.phone.replace(/[^0-9]/g,'');userNom=u.nom||u.phone;
-  document.getElementById('uname').textContent=userNom;
-  document.getElementById('uemail').textContent=u.phone;
-  document.getElementById('av').textContent=(userNom[0]||'M').toUpperCase();
+  document.getElementById('uname').textContent=userNom;document.getElementById('uemail').textContent=u.phone;document.getElementById('av').textContent=(userNom[0]||'M').toUpperCase();
   db.ref('clients/'+uid).on('value',function(s){var d=s.val()||{};solde=+d.solde||0;document.getElementById('solde').textContent=solde.toFixed(2)+' XOF';document.getElementById('com').textContent=(+d.commission||0).toFixed(2)+' XOF';});
   if(uid===ADMIN_UID){
-    db.ref('commandes_forfaits').on('value', s=>{
-      var n=0;
-      s.forEach(ch=>{ if(String(ch.val().statut||'').toLowerCase().includes('cours')) n++; });
-      var btn=document.getElementById('btn-notif');
-      if(btn) btn.innerText = n>0 ? 'NOTIF🔔 ('+n+')' : 'NOTIF🔔';
-    });
-    db.ref('commandes_forfaits').orderByChild('createdAt').limitToLast(1).on('child_added', snap=>{
-      var v=snap.val()||{};
-      if(!v.createdAt) return;
-      if(Date.now() - v.createdAt > 60000) return;
-      var t=document.getElementById('global-notif');
-      t.innerText='🔔 NOUVEAU FORFAIT '+v.montant+'F - '+v.client_nom;
-      t.style.display='block';
-      setTimeout(()=>{ t.style.display='none'; }, 20000);
-      document.title='🔔 NOUVEAU FORFAIT - MAYNE';
-    });
+    db.ref('commandes_forfaits').on('value',s=>{var n=0;s.forEach(ch=>{if(String(ch.val().statut||'').toLowerCase().includes('cours'))n++;});var btn=document.getElementById('btn-notif');if(btn)btn.innerText=n>0?'NOTIF🔔 ('+n+')':'NOTIF🔔';});
+    db.ref('commandes_forfaits').orderByChild('createdAt').limitToLast(1).on('child_added',snap=>{var v=snap.val()||{};if(!v.createdAt)return;if(Date.now()-v.createdAt>60000)return;var t=document.getElementById('global-notif');t.innerText='🔔 NOUVEAU FORFAIT '+v.montant+'F - '+v.client_nom;t.style.display='block';setTimeout(()=>{t.style.display='none';},20000);document.title='🔔 NOUVEAU FORFAIT - MAYNE';});
   }
   db.ref('commandes_forfaits').orderByChild('client_id').equalTo(uid).on('value',function(s){
-    var c=document.getElementById('histo');
-    if(!s.exists()){c.innerHTML='Aucun achat';updateDailyUI(0,0);return;}
+    var c=document.getElementById('histo');if(!s.exists()){c.innerHTML='Aucun achat';updateDailyUI(0,0);return;}
     var h='';var total=0,enCours=0;
-    s.forEach(function(ch){var v=ch.val();
-      if(isToday(v)){
-        var montant=Number(v.montant||0);
-        if(isEnCours(v)) enCours+=montant; else if(!String(v.statut||'').toLowerCase().includes('annul')) total+=montant;
-      }
-      var col='#ffbb00';if(isValide(v))col='#28a745';if((v.statut||'').toLowerCase().includes('annul'))col='#dc3545';
-      h='<div class=item><div><b>'+v.operateur+' - '+v.motif+'</b><br><small>'+v.numero_beneficiaire+' - '+v.date+'</small></div><div style="text-align:right"><b>'+v.montant+'F</b><br><span style="background:'+col+';color:#fff;padding:2px 6px;border-radius:4px;font-size:10px">'+v.statut+'</span></div></div>'+h;
-    });
-    c.innerHTML=h;
-    updateDailyUI(total,enCours);
+    s.forEach(function(ch){var v=ch.val();if(isToday(v)){var montant=Number(v.montant||0);if(isEnCours(v))enCours+=montant;else if(!String(v.statut||'').toLowerCase().includes('annul'))total+=montant;}var col='#ffbb00';if(isValide(v))col='#28a745';if((v.statut||'').toLowerCase().includes('annul'))col='#dc3545';h='<div class=item><div><b>'+v.operateur+' - '+v.motif+'</b><br><small>'+v.numero_beneficiaire+' - '+v.date+'</small></div><div style="text-align:right"><b>'+v.montant+'F</b><br><span style="background:'+col+';color:#fff;padding:2px 6px;border-radius:4px;font-size:10px">'+v.statut+'</span></div></div>'+h;});
+    c.innerHTML=h;updateDailyUI(total,enCours);
   });
 }
-function getCommissionForfaitCalc(m){ return Math.round(m*0.04); }
+function getCommissionForfaitCalc(m){return Math.round(m*0.04);}
 async function getDailyForfait(uid){
-  var snap = await db.ref('commandes_forfaits').orderByChild('client_id').equalTo(uid).once('value');
-  var valide=0, enCours=0;
-  snap.forEach(ch=>{ var v=ch.val(); if(!isToday(v)) return; var m=Number(v.montant||0);
-    if(isEnCours(v)) enCours+=m; else if(!String(v.statut||'').toLowerCase().includes('annul')) valide+=m; });
-  return {valide:valide, enCours:enCours};
+  var snap=await db.ref('commandes_forfaits').orderByChild('client_id').equalTo(uid).once('value');
+  var valide=0,enCours=0,nbEnCours=0;
+  snap.forEach(ch=>{var v=ch.val();if(!isToday(v))return;var m=Number(v.montant||0);if(isEnCours(v)){enCours+=m;nbEnCours++;}else if(!String(v.statut||'').toLowerCase().includes('annul'))valide+=m;});
+  return {valide:valide,enCours:enCours,nbEnCours:nbEnCours};
 }
-
 async function executerForfait(){
   var reseau=document.getElementById('forfait-reseau').value;
   var motif=document.getElementById('forfait-motif').value;
@@ -365,32 +194,19 @@ async function executerForfait(){
     await db.ref('clients/'+uid).update({solde:solde-montant});
     let fullData={client_id:uid,client_nom:userNom,operateur:reseau,type:motif,motif:motif,numero_beneficiaire:numero,numero:numero,montant:montant,whatsapp_client:wa||'',date:new Date().toLocaleString('fr-FR'),createdAt:Date.now(),statut:'en cours'};
     await db.ref('commandes_forfaits').push().set(fullData);
-    db.ref('notifications/'+uid).push({titre:"Forfait en cours",message:`${reseau} ${motif} ${montant}F vers ${numero}`,date:fullData.date});
-    db.ref('notifications/'+ADMIN_UID).push({titre:"Nouveau Forfait",message:`${montant}F ${reseau} ${motif} Client:${uid} (${userNom})`,date:fullData.date});
-    // Message en messagerie
-    
-// === CALCUL JOURNALIER + COMMISSION + ENVOI AUTO ===
-var daily = await getDailyForfait(uid);
-var com = getCommissionForfaitCalc(montant);
-var convId=[uid,ADMIN_UID].sort().join('_');
-await db.ref('conversations/'+convId+'/messages').push().set({
-  senderId:uid, senderNom:userNom, type:'text',
-  texte: buildTexteForfait(fullData, daily, com),
-  createdAt:Date.now()
-});
-
-    // === NOTIF ADMIN QUI MANQUAIT AVANT ===
-    await notifierAdminCommande(fullData, convId);
-    // On passe daily + com à proposerSupport pour que WhatsApp utilise EXACTEMENT le même calcul
-    await proposerSupport('forfait_credit',fullData,()=>afficherSucces('forfait-status'), daily, com);
+    db.ref('notifications/'+uid).push({titre:"Forfait en cours",message:reseau+' '+motif+' '+montant+'F vers '+numero,date:fullData.date});
+    db.ref('notifications/'+ADMIN_UID).push({titre:"Nouveau Forfait",message:montant+'F '+reseau+' '+motif+' Client:'+uid+' ('+userNom+')',date:fullData.date});
+    var daily=await getDailyForfait(uid);
+    var com=getCommissionForfaitCalc(montant);
+    var convId=[uid,ADMIN_UID].sort().join('_');
+    await db.ref('conversations/'+convId+'/messages').push().set({senderId:uid,senderNom:userNom,type:'text',texte:buildTexteForfait(fullData,daily,com),createdAt:Date.now()});
+    await notifierAdminCommande(fullData,convId);
+    await proposerSupport('forfait_credit',fullData,()=>afficherSucces('forfait-status'),daily,com);
     document.getElementById('forfait-numero').value='';document.getElementById('forfait-montant').value='';document.getElementById('forfait-wa').value='';
   }catch(e){showAlert('Erreur: '+e.message);}
   finally{_lock=false;document.getElementById('btnValider').innerText='Acheter maintenant';document.getElementById('btnValider').disabled=false;}
 }
-firebase.auth().onAuthStateChanged(function(user){
-  if(user){ init(); } 
-  else { firebase.auth().signInAnonymously(); }
-});
+firebase.auth().onAuthStateChanged(function(user){if(user){init();}else{firebase.auth().signInAnonymously();}});
 </script>
-<script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script></body>
+</body>
 </html>
