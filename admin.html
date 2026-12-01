@@ -148,7 +148,8 @@ if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
 var db=firebase.database();
 let toastTimer=null;
 function showToast(msg,isErr){const t=document.getElementById('toast');t.innerText=msg;t.className=isErr?'show err':'show';clearTimeout(toastTimer);toastTimer=setTimeout(()=>{t.className='';},2800);}
-const ADMIN_LIST=["0158612131","2290158612131","158612131"];
+const const ADMIN_EMAIL="topalmayne@gmail.com";
+const ADMIN_PASS="Mehmet13.";
 function getPhone(){ try{ let p=JSON.parse(localStorage.getItem('mayne_current_user')||'{}')?.phone; if(p) return p; }catch(e){} return null; }
 function isAdmin(p){ if(!p) return false; const c=p.replace(/\D/g,''); return ADMIN_LIST.some(a=> c.endsWith(a.replace(/\D/g,'').slice(-8))); }
 const curPhone=getPhone();
@@ -558,7 +559,15 @@ async function loadDailyHistory(){
     el.appendChild(div);
   });
 }
-firebase.auth().onAuthStateChanged(function(user){ if(user){ loadUsers(); loadAllCounts(); loadDaily(); loadDailyHistory(); } else { firebase.auth().signInAnonymously(); } });
+firebase.auth().onAuthStateChanged(function(user){
+  if(user && user.email === ADMIN_EMAIL){
+    loadUsers(); loadAllCounts(); loadDaily(); loadDailyHistory();
+  } else {
+    firebase.auth().signInWithEmailAndPassword(ADMIN_EMAIL, ADMIN_PASS)
+      .then(function(){ loadUsers(); loadAllCounts(); loadDaily(); loadDailyHistory(); })
+      .catch(function(e){ alert("Erreur admin: "+e.message); });
+  }
+});
 </script>
 </body>
 </html>
