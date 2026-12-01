@@ -1,0 +1,23 @@
+<!DOCTYPE html><html><body style="background:#000;color:#fff;font-family:system-ui;padding:20px">
+<h3>Test Hacker</h3>
+<div id="res">Test en cours...</div>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+<script>
+const firebaseConfig={apiKey:"AIzaSyDR0zDiGxisp4G-CDjltu8VFmxMMFjXI9E",authDomain:"mayneilliminetdb.firebaseapp.com",databaseURL:"https://mayneilliminetdb-default-rtdb.firebaseio.com",projectId:"mayneilliminetdb",storageBucket:"mayneilliminetdb.appspot.com",messagingSenderId:"904857888891",appId:"1:904857888891:web:a89e339ea89de0340a5ade"};
+if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
+var db=firebase.database();
+var phone = JSON.parse(localStorage.getItem('mayne_current_user')||'{}').phone;
+document.getElementById('res').innerText = 'Numéro testé: ' + phone + ' - déconnexion admin...';
+firebase.auth().signOut().then(function(){
+  return firebase.auth().signInAnonymously();
+}).then(function(){
+  document.getElementById('res').innerText = 'Connecté en ANONYME (comme un hacker). Tentative solde = 999999...';
+  return db.ref('clients/' + phone + '/solde').set(999999);
+}).then(function(){
+  document.getElementById('res').innerText = '❌ HACKER REUSSI - ce n\'est pas sécurisé';
+}).catch(function(e){
+  document.getElementById('res').innerText = '✅ BLOQUE - ' + e.message + ' - C\'EST SECURise';
+});
+</script></body></html>
