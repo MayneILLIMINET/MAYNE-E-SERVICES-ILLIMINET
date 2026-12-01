@@ -558,7 +558,35 @@ async function loadDailyHistory(){
     el.appendChild(div);
   });
 }
-firebase.auth().onAuthStateChanged(function(user){ if(user){ loadUsers(); loadAllCounts(); loadDaily(); loadDailyHistory(); } else { firebase.auth().signInAnonymously(); } });
+const ADMIN_EMAIL = 'topalmayne@gmail.com';
+const ADMIN_PASSWORD = 'Mehmet13.';
+
+function demarrerAdmin(){
+  loadUsers();
+  loadAllCounts();
+  loadDaily();
+  loadDailyHistory();
+}
+
+firebase.auth().onAuthStateChanged(function(user){
+  if(user && user.email === ADMIN_EMAIL){
+    demarrerAdmin();
+  } else if(user){
+    firebase.auth().signInWithEmailAndPassword(ADMIN_EMAIL, ADMIN_PASSWORD)
+      .then(function(){ demarrerAdmin(); })
+      .catch(function(e){
+        alert('Erreur admin email: ' + e.message + ' - je reste en anonyme');
+        demarrerAdmin();
+      });
+  } else {
+    firebase.auth().signInWithEmailAndPassword(ADMIN_EMAIL, ADMIN_PASSWORD)
+      .then(function(){ demarrerAdmin(); })
+      .catch(function(e){
+        alert('Erreur admin email: ' + e.message + ' - je reste en anonyme');
+        firebase.auth().signInAnonymously().then(function(){ demarrerAdmin(); });
+      });
+  }
+});
 </script>
 </body>
 </html>
