@@ -609,7 +609,31 @@ function pollApp(){
   if(!window.AppInventor) return;
   try{ const ws=window.AppInventor.getWebViewString(); if(!ws || ws===lastSentToApp || ws===_lastPollWs) return;
     if(ws.startsWith('AUDIO_URL_')){ _lastPollWs=ws; const u=ws.substring('AUDIO_URL_'.length); if(waitingAudio){ waitingAudio=false; const d=window._pendingDuree||recElapsed; pushAudioMessage(u,d); } return; }
-    if(ws.startsWith('CHAT_')){ const u=ws.substring(5); if(u){ _lastPollWs=ws; const clean=u.startsWith('http')?u:('https://res.cloudinary.com/'+u); (async()=>{ const otherId=window.currentConvId?.split('_').find(id=>id!==currentUserId); await database.ref('conversations/'+window.currentConvId+'/messages').push({senderId:currentUserId,senderNom:document.getElementById('user-name').innerText,type:'image',url:clean,createdAt:Date.now(),vu:false}); if(otherId) pushJS(otherId,'Photo - '+document.getElementById('user-name').innerText,'Vous avez recu une photo'); notifySent(); })(); } return; }
+    if(ws.startsWith('CHAT_')){
+  const u=ws.substring(5);
+  if(u){
+    _lastPollWs=ws;
+    const clean=u.startsWith('http')?u:('https://res.cloudinary.com/'+u);
+    (async()=>{
+      const otherId=window.currentConvId?.split('_').find(id=>id!==currentUserId);
+      let type='file';
+      const lower=clean.toLowerCase().split('?')[0];
+      if(/\.(jpg|jpeg|png|gif|webp|heic)$/.test(lower)) type='image';
+      else if(/\.(mp4|mov|webm|mkv|3gp)$/.test(lower)) type='video';
+      else if(/\.(mp3|m4a|ogg|opus|webm)$/.test(lower) && !lower.includes('video')) type='audio';
+      const fileName=decodeURIComponent(clean.split('/').pop()||'Fichier');
+      await database.ref('conversations/'+window.currentConvId+'/messages').push({
+        senderId:currentUserId,
+        senderNom:document.getElementById('user-name').innerText,
+        type:type, url:clean, fileName:fileName,
+        createdAt:Date.now(), vu:false, delivered:true
+      });
+      if(otherId) pushJS(otherId,'Fichier - '+document.getElementById('user-name').innerText, fileName);
+      notifySent();
+    })();
+  }
+  return;
+}
     if(ws.startsWith('PROFILE_URL_')){ const u=ws.substring(12); if(u){ _lastPollWs=ws; saveProfilePhoto(u.startsWith('http')?u:('https://res.cloudinary.com/'+u)); } return; }
     if(ws.startsWith('STATUS_URL_')){ const u=ws.substring(11); if(u){ _lastPollWs=ws; pendingPhotoUrl=u.startsWith('http')?u:('https://res.cloudinary.com/'+u); const img=document.getElementById('photo-preview'); img.src=pendingPhotoUrl; img.style.display='block'; document.getElementById('photo-modal').classList.add('show'); } return; }
     _lastPollWs=ws;
