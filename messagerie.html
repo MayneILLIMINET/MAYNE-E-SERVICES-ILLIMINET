@@ -408,7 +408,7 @@ function onRecTrash(){ if(pendingAudioUrl){ discardPendingAudio(); return; } if(
 async function pushAudioMessage(url){ try{ const otherId=window.currentConvId.split('_').find(id=>id!==currentUserId); await database.ref('conversations/'+window.currentConvId+'/messages').push({senderId:currentUserId,senderNom:document.getElementById('user-name').innerText,type:'audio',url:url,createdAt:Date.now(),duree:recElapsed,vu:false}); pushJS(otherId,'Vocal - '+document.getElementById('user-name').innerText,'Vous avez recu un message vocal'); notifySent(); }catch(e){ alert('Push echoue: '+e.message); } }
 async function stopAndSendRecording(){
   if(pendingAudioUrl){ confirmSendPendingAudio(); return; }
-  if(IS_APP){ if(!isRecording) return; waitingAudio=true; sendToApp('STOP_AUDIO'); isRecording=false; micStarted=false; clearInterval(recTimer); setTimeout(()=>{ if(waitingAudio){ waitingAudio=false; resetRecUI(); } },15000); return; }
+  if(IS_APP){ if(!isRecording) return; waitingAudio=true; sendToApp('STOP_AUDIO'); isRecording=false; micStarted=false; clearInterval(recTimer); setTimeout(()=>{ if(waitingAudio){ waitingAudio=false; resetRecUI(); } },500); return; }
   if(!isRecording && !mediaChunks.length) return;
   isRecording=false; micStarted=false; micLocked=false; micCancelled=false; clearInterval(recTimer);
   if(window.currentConvId) database.ref('conversations/'+window.currentConvId+'/recording/'+currentUserId).set(false);
