@@ -255,6 +255,28 @@ const STICKERS={"Joie":["😂","🤣","😊","😁","😄","😆","😅","🤭",
 function toggleStickers(){ const panel=document.getElementById('sticker-panel'); if(!panel) return; const show=!panel.classList.contains('show'); panel.classList.toggle('show',show); if(show) renderStickers('Joie'); }
 function renderStickers(cat){ document.querySelectorAll('.sticker-tab').forEach(b=>b.classList.toggle('active',b.dataset.cat===cat)); const grid=document.getElementById('sticker-grid'); if(!grid) return; grid.innerHTML=STICKERS[cat].map(s=>'<div class="sticker-item" onclick="sendSticker(\''+s+'\')">'+s+'</div>').join(''); }
 function sendSticker(emoji){ if(!window.currentConvId) return; const otherId=window.currentConvId.split('_').find(id=>id!==currentUserId); database.ref('conversations/'+window.currentConvId+'/messages').push({senderId:currentUserId,senderNom:document.getElementById('user-name').innerText,type:'sticker',texte:emoji,createdAt:Date.now(),vu:false}); pushJS(otherId,'Sticker - '+document.getElementById('user-name').innerText,emoji); notifySent(); const panel=document.getElementById('sticker-panel'); if(panel) panel.classList.remove('show'); }
+
+window.onKodularUrls = async function(data){
+  if(!window.currentConvId || !data) return;
+  const urls = data.split('|||');
+  const otherId = window.currentConvId.split('_').find(id=>id!==currentUserId);
+  for(const url of urls){
+    if(!url) continue;
+    await database.ref('conversations/'+window.currentConvId+'/messages').push({
+      senderId: currentUserId,
+      senderNom: window.myNom || '',
+      type: 'image',
+      url: url,
+      fileName: 'photo.jpg',
+      fileSize: 0,
+      createdAt: Date.now(),
+      vu: false,
+      delivered: true
+    });
+  }
+  showCopyToast('Envoyé !');
+};
+
 function pickImageChat(){ if(window.AppInventor) sendToApp('PICK_CHAT'); else document.getElementById('file-picker').click(); }
 let _uploadingImage=false;
 
