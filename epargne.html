@@ -43,7 +43,6 @@ body{background:var(--bg);color:var(--text);display:flex;justify-content:center;
 .empty .big{font-size:36px}
 .empty p{font-size:13px;color:var(--muted);margin-top:6px;line-height:1.5}
 .empty button{background:#ff5000;color:#fff;border:none;padding:11px 18px;border-radius:999px;font-weight:900;margin-top:12px;cursor:pointer}
-/* CARTE HISTORIQUE PRO */
 .ep-card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:14px;margin-bottom:10px;cursor:pointer}
 .ep-card:active{transform:scale(.98)}
 .ep-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
@@ -63,12 +62,15 @@ body{background:var(--bg);color:var(--text);display:flex;justify-content:center;
 .progress-row{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:6px}
 .progress-row b{color:var(--text)}
 .bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:var(--nav);border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(5,1fr);padding:8px 4px calc(8px + env(safe-area-inset-bottom));z-index:100}
+/* CORRECTION : quand un modal est ouvert, on cache la barre du bas */
+body.modal-open .bottom-nav{display:none}
 .nav-item{background:none;border:none;color:var(--muted);cursor:pointer;text-align:center;font-size:9px;font-weight:800;padding:4px 2px}
 .nav-item.active{color:#ff5000}
 .nav-item .ico{font-size:20px;display:block}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center;z-index:20}
+/* CORRECTION : modal au dessus de tout, sheet avec grosse marge bas */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center;z-index:300}
 .modal.show{display:flex}
-.sheet{background:var(--card);color:var(--text);width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:18px;max-height:92vh;overflow:auto}
+.sheet{background:var(--card);color:var(--text);width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:18px 18px 160px;max-height:92vh;overflow:auto;padding-bottom:calc(160px + env(safe-area-inset-bottom))}
 .input{width:100%;background:var(--bg);color:var(--text);padding:13px;border:1px solid var(--border);border-radius:12px;margin:6px 0}
 .opt{border:1px solid var(--border);border-radius:16px;padding:14px;margin:8px 0;display:flex;justify-content:space-between;align-items:center;cursor:pointer;background:var(--card2)}
 .opt.active{border-color:#ff5000;background:#ff5000;color:#fff}
@@ -174,9 +176,9 @@ db.ref('epargne/'+uid).on('value',function(s){
 }
 function updateBlocUI(){var info=document.getElementById('blocInfo');var blockedReel=Math.min(blockedTotal,soldeEpargne);var dispo=Math.max(0,soldeEpargne-blockedReel);if(blockedEpargnes.length>0&&soldeEpargne>0){info.style.display='block';info.innerHTML='⚠️ '+blockedReel.toLocaleString('fr-FR')+' XOF bloqués jusqu\'au '+blockedEpargnes[0].echeance+' • Dispo : '+dispo.toLocaleString('fr-FR')+' XOF';}else{info.style.display='none';}}
 function toggleSolde(){vis=!vis;document.getElementById('solde').textContent=vis?soldePrincipal.toFixed(2)+' XOF':'••••••';document.getElementById('eyeBtn').textContent=vis?'👁️':'🙈';}
-function openN(){document.getElementById('mnew').classList.add('show');goStep(0);}
-function openR(){var b=Math.min(blockedTotal,soldeEpargne);var d=Math.max(0,soldeEpargne-b);if(soldeEpargne<=0){showAlert('Solde épargne vide');return;}if(b>0&&d<=0){showAlert('Retrait bloqué : '+b+' XOF jusqu\'au '+blockedEpargnes[0].echeance);return;}document.getElementById('mret').classList.add('show');}
-function closeM(){document.querySelectorAll('.modal').forEach(function(m){m.classList.remove('show')})}
+function openN(){document.getElementById('mnew').classList.add('show');document.body.classList.add('modal-open');goStep(0);}
+function openR(){var b=Math.min(blockedTotal,soldeEpargne);var d=Math.max(0,soldeEpargne-b);if(soldeEpargne<=0){showAlert('Solde épargne vide');return;}if(b>0&&d<=0){showAlert('Retrait bloqué : '+b+' XOF jusqu\'au '+blockedEpargnes[0].echeance);return;}document.getElementById('mret').classList.add('show');document.body.classList.add('modal-open');}
+function closeM(){document.querySelectorAll('.modal').forEach(function(m){m.classList.remove('show')});document.body.classList.remove('modal-open');}
 function goStep(n){['step0','step1','step2','step3'].forEach(function(id,i){document.getElementById(id).style.display=i===n?'block':'none';});}
 function choisirType(t){if(t==='perso')goStep(1);else showAlert('Tontine de groupe bientôt disponible');}
 function pickIcon(el,i){icon=i;el.parentNode.querySelectorAll('.opt').forEach(function(o){o.classList.remove('active')});el.classList.add('active');}
@@ -192,7 +194,12 @@ db.ref('clients/'+uid).once('value').then(function(s){var c=s.val()||{};return d
 function retirer(){
 var mt=Number(document.getElementById('rmont').value);if(!mt)return showAlert('Entre un montant');var b=Math.min(blockedTotal,soldeEpargne);var d=Math.max(0,soldeEpargne-b);if(mt>d)return showAlert('Max dispo : '+d.toLocaleString('fr-FR')+' XOF');
 db.ref('epargne/'+uid).once('value').then(function(snap){var reste=mt,upd={};snap.forEach(function(ch){if(reste<=0)return;var v=ch.val(),k=ch.key;if(v.type==='Retrait'||v.bloque)return;var col=+(v.montantCollecte||0);if(col<=0)return;var take=Math.min(col,reste);upd['epargne/'+uid+'/'+k+'/montantCollecte']=col-take;reste-=take;});return db.ref().update(upd);}).then(function(){return db.ref('clients/'+uid).once('value');}).then(function(s){var c=s.val()||{};return db.ref('clients/'+uid).update({solde:(+c.solde||0)+mt,solde_epargne:Math.max(0,(+c.solde_epargne||0)-mt)});}).then(function(){notifEpargne("Retrait epargne","Retrait direct "+mt+" XOF");showAlert('Retrait '+mt+' XOF ✅');closeM();});
-}firebase.auth().onAuthStateChanged(function(user){
+}
+/* CORRECTION : quand on clique dans un input, on le remonte au dessus du clavier */
+document.querySelectorAll('.sheet .input').forEach(function(inp){
+  inp.addEventListener('focus', function(){ setTimeout(function(){ inp.scrollIntoView({behavior:'smooth', block:'center'}); }, 250); });
+});
+firebase.auth().onAuthStateChanged(function(user){
   if(user){ init(); } 
   else { firebase.auth().signInAnonymously(); }
 });
