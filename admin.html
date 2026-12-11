@@ -255,35 +255,121 @@ try{ await db.ref('clients/'+phone).update({solde:s, commission:c, recompense:e}
 if(btn){ btn.disabled=false; btn.innerText='💾 SAUVEGARDER SOLDE'; }
 }
 // ===== DÉTAIL PRO : TOUTES LES INFOS FIREBASE DU USER =====
-function openUserDetail(phone){
-  var u=allUsers.find(x=>x.key===phone||x.phone===phone);
+// DÉTAIL FINAL : clients + emails_index + users — SANS commandes
+async function openUserDetail(phone){
+  var u = allUsers.find(x=>x.key===phone||x.phone===phone);
   if(!u) return;
-  var data=u.data||{};
-  // On affiche TOUT ce qui existe dans Firebase pour ce user, pas juste nom/email
-  // On met les champs principaux en haut, le reste en dessous
+  var data = u.data||{};
+
+  // --- EMAILS_INDEX qui pointent vers ce phone ---
+  let emailsIndex = [];
+  try{
+    const snapIdx = await db.ref('emails_index').once('value');
+    snapIdx.forEach(function(ch){
+      if(String(ch.val()) === String(phone)){
+        emailsIndex.push({ key: ch.key, email: String(ch.key).replace(/,/g, '.'), value: ch.val() });
+      }
+    });
+  }catch(e){ console.log('emails_index:', e.message); }
+
+  // --- Email actuel du client, au cas où il n'est pas trouvé par le scan ---
+  if(data.email){
+    const emailKey = String(data.email).toLowerCase().trim().replace(/\./g, ',');
+    try{
+      const snapOne = await db.ref('emails_index/' + emailKey).once('value');
+      if(snapOne.exists() && !emailsIndex.find(x=>x.key===emailKey)){
+        emailsIndex.push({ key: emailKey, email: data.email, value: snapOne.val() });
+      }
+    }catch(e){}
+  }
+
+  // --- Noeud users / phone ---
+  let userNode = null;
+  try{
+    const snapUser = await db.ref('users/' + phone).once('value');
+    if(snapUser.exists()) userNode = snapUser.val();
+  }catch(e){}
+
   var order=['nom','prenom','phone','email','solde','commission','recompense','password','motdepasse','adresse','ville','pays','date_naissance','naissance','sexe','photo','avatar','created_at','date','inscription'];
   var keys=Object.keys(data);
   var sorted=[...order.filter(k=>keys.includes(k)), ...keys.filter(k=>!order.includes(k))];
-  // Si le phone n'est pas dans data, on l'ajoute
   if(!sorted.includes('phone')) sorted.unshift('phone');
 
   document.getElementById('mTitle').innerText='👤 '+(u.nom||'')+' '+(u.prenom||'')+' — '+phone;
+
   var html='<div style="font-size:11px;color:#aaa;margin-bottom:10px">Toutes les infos stockées dans Firebase pour ce user.<br>🗑️ = efface juste cette info • ✏️ = modifie juste cette info</div>';
   html+='<div class="row" style="background:#111;border-radius:8px;padding:10px"><span>📱 Numéro (clé Firebase)</span><b style="color:#ffeb3b">'+phone+'</b></div>';
+
+  // --- 1. INFOS CLIENTS ---
+  html+='<div class="h2" style="margin-top:12px">📋 INFOS CLIENTS / '+phone+'</div>';
   sorted.forEach(function(k){
-    if(k==='phone') return; // déjà affiché en haut
+    if(k==='phone') return;
     var val=data[k];
     var display = (typeof val==='object') ? JSON.stringify(val).slice(0,200) : String(val==null?'—':val);
     var isMoney = (k==='solde'||k==='commission'||k==='recompense');
     html+='<div class="row"><span>'+k+'</span><b style="color:'+(isMoney?'#0f0':'#fff')+'">'+esc(display).slice(0,120)+'</b><div style="display:flex;gap:4px"><button class="btn-row-edit" onclick="editField(\''+phone+'\',\''+k+'\',\''+esc(display).slice(0,100)+'\')">✏️</button><button class="btn-row-del" onclick="deleteField(\''+phone+'\',\''+k+'\')">🗑️</button></div></div>';
   });
-  // Champs qui n'existent pas encore mais qu'on peut ajouter
-  html+='<div style="font-size:11px;color:#aaa;margin-top:12px">Champs absents dans Firebase pour ce user : '+order.filter(k=>!keys.includes(k)&&k!=='phone').join(', ')+' — clique sur ✏️ pour en ajouter un.</div>';
+
+  // --- 2. EMAILS_INDEX ---
+  html+='<div class="h2" style="margin-top:14px">📧 EMAILS_INDEX</div>';
+  if(emailsIndex.length===0){
+    html+='<div class="row"><span>Aucun email dans emails_index pour ce phone</span><b style="color:#888">—</b></div>';
+  } else {
+    emailsIndex.forEach(function(ei){
+      html+='<div class="row" style="background:#2a1500"><span>📧 '+esc(ei.email)+'<br><small style="color:#888">Clé : '+esc(ei.key)+'</small></span><b style="color:#ffeb3b">'+esc(String(ei.value))+'</b><div style="display:flex;gap:4px"><button class="btn-row-del" onclick="deleteEmailIndex(\''+esc(ei.key)+'\',\''+phone+'\')">🗑️</button></div></div>';
+    });
+  }
+
+  // --- 3. USERS ---
+  html+='<div class="h2" style="margin-top:14px">👤 USERS / '+phone+'</div>';
+  if(!userNode){
+    html+='<div class="row"><span>Pas de noeud users/'+phone+'</span><b style="color:#888">—</b></div>';
+  } else if(typeof userNode === 'object'){
+    Object.keys(userNode).forEach(function(k){
+      var val=userNode[k];
+      var display = (typeof val==='object') ? JSON.stringify(val).slice(0,200) : String(val==null?'—':val);
+      html+='<div class="row"><span>users.'+k+'</span><b style="color:#fff">'+esc(display).slice(0,120)+'</b><div style="display:flex;gap:4px"><button class="btn-row-edit" onclick="editFieldUsers(\''+phone+'\',\''+k+'\',\''+esc(display).slice(0,100)+'\')">✏️</button><button class="btn-row-del" onclick="deleteFieldUsers(\''+phone+'\',\''+k+'\')">🗑️</button></div></div>';
+    });
+  } else {
+    html+='<div class="row"><span>users/'+phone+'</span><b>'+esc(String(userNode))+'</b></div>';
+  }
+
+  html+='<div style="font-size:11px;color:#aaa;margin-top:12px">Champs absents : '+order.filter(k=>!keys.includes(k)&&k!=='phone').join(', ')+'</div>';
   document.getElementById('mContent').innerHTML=html;
   document.getElementById('mActions').innerHTML=
     '<button class="btn-action btn-val" onclick="closeModal();openUserEditAll(\''+phone+'\')">✏️ MODIFIER TOUT</button>'+
     '<button class="btn-action btn-ann" onclick="closeModal();deleteUser(\''+phone+'\',\''+esc(u.nom||'')+'\')">🗑️ SUPPRIMER CE USER</button>';
   document.getElementById('modal').style.display='flex';
+}
+
+// Efface 1 seul email dans emails_index, sans supprimer le user
+async function deleteEmailIndex(emailKey, phone){
+  if(!confirm('Effacer cet email de emails_index ?\n' + emailKey.replace(/,/g, '.') + '\nLe user pourra se réinscrire avec cet email.')) return;
+  try{
+    await db.ref('emails_index/' + emailKey).remove();
+    showToast('✅ Email effacé de emails_index');
+    setTimeout(function(){ openUserDetail(phone); }, 300);
+  }catch(e){ showToast('❌ ' + e.message, true); }
+}
+
+async function editFieldUsers(phone, field, oldVal){
+  var nv=prompt('Modifier users.'+field+' pour '+phone+' :', oldVal||'');
+  if(nv===null) return;
+  try{
+    var upd={}; upd[field]=nv;
+    await db.ref('users/'+phone).update(upd);
+    showToast('✅ users.'+field+' modifié');
+    setTimeout(function(){ openUserDetail(phone); }, 300);
+  }catch(e){ showToast('❌ '+e.message,true); }
+}
+
+async function deleteFieldUsers(phone, field){
+  if(!confirm('Effacer users.'+field+' pour '+phone+' ?')) return;
+  try{
+    await db.ref('users/'+phone+'/'+field).remove();
+    showToast('✅ users.'+field+' effacé');
+    setTimeout(function(){ openUserDetail(phone); }, 300);
+  }catch(e){ showToast('❌ '+e.message,true); }
 }
 // Modifie UN champ précis depuis le détail
 async function editField(phone, field, oldVal){
@@ -339,10 +425,10 @@ async function deleteField(phone, field){
   }catch(e){ showToast('❌ '+e.message,true); }
 }
 // SUPPRESSION TOTALE : client + email index + toutes ses commandes
+// SUPPRESSION TOTALE : clients + users + emails_index + commandes — 1 SEULE CONFIRMATION
 async function deleteUser(phone, nom){
   if(!phone) return;
 
-  // 1. On lit le client AVANT de supprimer, pour récupérer son email
   let client = null;
   try{
     const snap = await db.ref('clients/' + phone).once('value');
@@ -350,24 +436,21 @@ async function deleteUser(phone, nom){
   }catch(e){}
 
   const nomAffiche = (nom || (client && (client.nom + ' ' + (client.prenom||''))) || phone);
-  if(!confirm('🗑️ SUPPRIMER DÉFINITIVEMENT ' + nomAffiche + ' (' + phone + ') ?\n\nTout sera effacé :\n- Son compte clients\n- Son email dans emails_index\n- Ses commandes\n\nIl pourra se réinscrire avec le même email.')) return;
-  if(!confirm('Tu es sûr ? C’est irréversible.')) return;
+
+  // 1 SEULE confirmation
+  if(!confirm('🗑️ SUPPRIMER DÉFINITIVEMENT ' + nomAffiche + ' (' + phone + ') ?\n\nTout sera effacé : compte + email dans emails_index + commandes.\nIl pourra se réinscrire avec le même email.\n\nC’est irréversible.')) return;
 
   try{
     const updates = {};
-
-    // 2. Compte principal
     updates['clients/' + phone] = null;
     updates['users/' + phone] = null;
 
-    // 3. Email index : on efface par l'email du client
     if(client && client.email){
       const emailKey = String(client.email).toLowerCase().trim().replace(/\./g, ',');
       updates['emails_index/' + emailKey] = null;
     }
 
-    // 4. Sécurité : on scanne emails_index pour trouver TOUS les emails qui pointent vers ce phone
-    // Ça efface aussi l'ancien email si le user avait changé d'email
+    // Tous les emails qui pointent vers ce phone, même les anciens
     try{
       const snapIndex = await db.ref('emails_index').once('value');
       snapIndex.forEach(function(ch){
@@ -377,25 +460,19 @@ async function deleteUser(phone, nom){
       });
     }catch(e){ console.log('emails_index scan:', e.message); }
 
-    // 5. On efface ses commandes dans tous les services
+    // Ses commandes, sans les afficher
     const servicesPaths = ['commandes_depots','commandes_retraits','commandes_1xbet','commandes_forfaits','commandes_factures','commandes_transferts','commandes_echanges','commandes_minage','epargne'];
     for(const path of servicesPaths){
       try{
         const snapCmd = await db.ref(path).orderByChild('phone').equalTo(phone).once('value');
-        snapCmd.forEach(function(ch){
-          updates[path + '/' + ch.key] = null;
-        });
-      }catch(e){ /* si pas de phone dans ce service, on ignore */ }
-      // Aussi par clientPhone / userPhone / numero, au cas où ton code utilise un autre nom
+        snapCmd.forEach(function(ch){ updates[path + '/' + ch.key] = null; });
+      }catch(e){}
       try{
         const snapCmd2 = await db.ref(path).orderByChild('clientPhone').equalTo(phone).once('value');
-        snapCmd2.forEach(function(ch){
-          updates[path + '/' + ch.key] = null;
-        });
+        snapCmd2.forEach(function(ch){ updates[path + '/' + ch.key] = null; });
       }catch(e){}
     }
 
-    // 6. On envoie TOUT en une seule fois
     await db.ref().update(updates);
     closeModal();
     showToast('✅ ' + nomAffiche + ' supprimé totalement. Son email est libre.');
