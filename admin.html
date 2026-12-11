@@ -99,6 +99,8 @@ body{background:#0e0e0e;color:#fff;font-family:system-ui;margin:0}
 <div class="h2">1 / TOUS LES USERS — Clique sur un user pour voir toutes ses infos</div>
 <input id="searchUser" class="input" placeholder="🔍 Rechercher nom, prénom, numéro, email..." oninput="filterUsers()">
 <div class="stats">
+<button class="btn-full" style="background:#6c757d;margin-top:8px" onclick="nettoyerEmailsIndexOrphelins()">🧹 NETTOYER EMAILS_INDEX — Supprimer les emails des users déjà supprimés</button>
+<div id="emailsIndexInfo" style="font-size:11px;color:#aaa;text-align:center;margin-top:6px">Chargement emails_index...</div>
 <div class="stat"><b id="uCount">0</b><span>USERS</span></div>
 <div class="stat"><b id="uSolde" style="color:#0f0">0</b><span>SOLDE TOTAL</span></div>
 <div class="stat"><b id="uCom" style="color:#ffeb3b">0</b><span>COMMISSION</span></div>
@@ -196,6 +198,7 @@ document.getElementById('uSolde').innerText=fmt(totS);
 document.getElementById('uCom').innerText=fmt(totC);
 document.getElementById('uEp').innerText=fmt(totE);
 renderUsers(allUsers);
+refreshEmailsIndexInfo();
 });
 }
 // ===== CARTE USER PROPRE - 1 CLIC = DÉTAIL COMPLET =====
@@ -671,6 +674,78 @@ async function loadDailyHistory(){
   });
 }
 firebase.auth().onAuthStateChanged(function(user){ if(user){ loadUsers(); loadAllCounts(); loadDaily(); loadDailyHistory(); } else { firebase.auth().signInAnonymously(); } });
+
+// 🧹 NETTOYAGE EMAILS_INDEX : efface les emails orphelins
+// Un email est orphelin si son phone n'existe plus dans clients
+async function nettoyerEmailsIndexOrphelins(){
+  try{
+    showToast('⏳ Scan emails_index en cours...');
+
+    // 1. On lit tout emails_index
+    const snapIndex = await db.ref('emails_index').once('value');
+    if(!snapIndex.exists()){
+      showToast('✅ emails_index déjà vide');
+      return;
+    }
+
+    // 2. On lit tous les phones qui existent encore dans clients
+    const snapClients = await db.ref('clients').once('value');
+    const phonesExistants = new Set();
+    snapClients.forEach(function(ch){ phonesExistants.add(String(ch.key)); });
+
+    // 3. On trouve les orphelins
+    const orphelins = [];
+    snapIndex.forEach(function(ch){
+      const phone = String(ch.val());
+      if(!phonesExistants.has(phone)){
+        orphelins.push({ key: ch.key, email: String(ch.key).replace(/,/g, '.'), phone: phone });
+      }
+    });
+
+    // 4. On affiche le petit texte sous le bouton
+    const infoEl = document.getElementById('emailsIndexInfo');
+    if(infoEl) infoEl.innerText = '📧 emails_index : ' + snapIndex.numChildren() + ' emails | 🗑️ Orphelins : ' + orphelins.length;
+
+    if(orphelins.length === 0){
+      showToast('✅ Aucun email orphelin. Tout est propre.');
+      return;
+    }
+
+    // 5. 1 seule confirmation, avec la liste
+    const liste = orphelins.slice(0, 10).map(o => '• ' + o.email + ' → ' + o.phone).join('\n');
+    const reste = orphelins.length > 10 ? '\n... et ' + (orphelins.length - 10) + ' autres' : '';
+    if(!confirm('🧹 NETTOYER ' + orphelins.length + ' EMAILS ORPHELINS ?\n\nCes emails pointent vers des users déjà supprimés, ils bloquent la réinscription :\n\n' + liste + reste + '\n\nIls seront effacés définitivement.')) return;
+
+    // 6. On efface tout en une fois
+    const updates = {};
+    orphelins.forEach(function(o){
+      updates['emails_index/' + o.key] = null;
+    });
+    await db.ref().update(updates);
+
+    if(infoEl) infoEl.innerText = '✅ ' + orphelins.length + ' emails orphelins effacés. emails_index propre.';
+    showToast('✅ ' + orphelins.length + ' emails orphelins effacés. Ces emails peuvent se réinscrire.');
+  }catch(e){
+    showToast('❌ Nettoyage échoué : ' + e.message, true);
+    console.log('nettoyerEmailsIndexOrphelins:', e);
+  }
+}
+
+// Met à jour le compteur sous le bouton à chaque chargement des users
+async function refreshEmailsIndexInfo(){
+  try{
+    const snapIndex = await db.ref('emails_index').once('value');
+    const snapClients = await db.ref('clients').once('value');
+    const phonesExistants = new Set();
+    snapClients.forEach(function(ch){ phonesExistants.add(String(ch.key)); });
+    let orphelins = 0;
+    snapIndex.forEach(function(ch){
+      if(!phonesExistants.has(String(ch.val()))) orphelins++;
+    });
+    const infoEl = document.getElementById('emailsIndexInfo');
+    if(infoEl) infoEl.innerText = '📧 emails_index : ' + snapIndex.numChildren() + ' emails | 🗑️ Orphelins : ' + orphelins + (orphelins > 0 ? ' — Clique sur NETTOYER' : ' — Propre ✅');
+  }catch(e){}
+}
 </script>
 </body>
 </html>
