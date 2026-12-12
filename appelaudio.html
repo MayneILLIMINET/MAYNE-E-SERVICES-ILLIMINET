@@ -1,210 +1,73 @@
 <!DOCTYPE html>
-<html lang="fr">
-<head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>APPEL - MAYNE PRO</title>
-<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
-<style>
-body{background:#000;color:#fff;font-family:system-ui;margin:0;text-align:center}
-#videos{position:relative;height:75vh;background:#111}
-#remoteVideo{width:100%;height:100%;object-fit:cover;background:#222}
-#localVideo{position:absolute;bottom:10px;right:10px;width:120px;height:160px;object-fit:cover;border:2px solid #ff5000;border-radius:12px;background:#000}
-#status{padding:12px;font-weight:900;color:#ffeb3b}
-.controls{display:flex;justify-content:center;gap:10px;padding:15px}
-.btn{padding:15px 20px;border-radius:999px;border:none;font-weight:900;font-size:14px;cursor:pointer}
-.btn-green{background:#28a745;color:#fff}.btn-red{background:#dc3545;color:#fff}
-.btn-gray{background:#333;color:#fff}.btn-orange{background:#ff5000;color:#fff}
-#incoming{position:fixed;inset:0;background:rgba(0,0,0,.95);display:none;flex-direction:column;align-items:center;justify-content:center;z-index:99}
-</style>
-</head>
+<html>
+<head><meta charset="utf-8"><title>Appel</title></head>
 <body>
-<div id="status">📞 Prêt</div>
-<div id="videos">
-<video id="remoteVideo" autoplay playsinline></video>
-<video id="localVideo" autoplay playsinline muted></video>
-</div>
-<div class="controls">
-<button class="btn btn-gray" id="btnMic" onclick="toggleMic()">🎤 MICRO</button>
-<button class="btn btn-gray" id="btnCam" onclick="toggleCam()">📷 CAMÉRA</button>
-<button class="btn btn-red" onclick="raccrocher()">📞 RACCROCHER</button>
-</div>
+<h2>Appel Vidéo / Audio</h2>
+<video id="local" autoplay muted playsinline style="width:45%;background:black"></video>
+<video id="remote" autoplay playsinline style="width:45%;background:black"></video><br>
+<button onclick="startCall(true)">📹 Appel Vidéo</button>
+<button onclick="startCall(false)">🎧 Appel Audio</button>
+<button onclick="hangup()">❌ Raccrocher</button>
 
-<div id="incoming">
-<h2 id="callerName">📞 Appel entrant...</h2>
-<p id="callerPhone"></p>
-<button class="btn btn-green" style="font-size:20px;padding:18px 40px;margin:10px" onclick="accepterAppel()">✅ ACCEPTER</button>
-<button class="btn btn-red" style="font-size:20px;padding:18px 40px" onclick="refuserAppel()">❌ REFUSER</button>
-</div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getDatabase, ref, set, onValue, remove, update } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-<script>
-const firebaseConfig={apiKey:"AIzaSyDR0zDiGxisp4G-CDjltu8VFmxMMFjXI9E",authDomain:"mayneilliminetdb.firebaseapp.com",databaseURL:"https://mayneilliminetdb-default-rtdb.firebaseio.com",projectId:"mayneilliminetdb",storageBucket:"mayneilliminetdb.appspot.com",messagingSenderId:"904857888891",appId:"1:904857888891:web:a89e339ea89de0340a5ade"};
-if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-var db=firebase.database();
+// METS TA CONFIG ICI, LA MEME QUE MESSAGERIE
+const firebaseConfig = { /* ta config */ };
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getDatabase(app);
 
-function getPhone(){ try{ return JSON.parse(localStorage.getItem('mayne_current_user')||'{}')?.phone; }catch(e){ return null; } }
-const myPhone = getPhone();
-if(!myPhone){ document.body.innerHTML='<h2>Connecte-toi d’abord</h2>'; throw 'no phone'; }
+let pc, localStream, callId;
+const otherUid = new URLSearchParams(location.search).get("to"); // ex: appel.html?to=UID_DU_CLIENT
 
-const params = new URLSearchParams(location.search);
-const targetPhone = params.get('to'); // ?to=01586... = j'appelle quelqu'un
-const callType = params.get('type') || 'video'; // video ou audio
-const callIdFromUrl = params.get('callId');
-
-let pc=null, localStream=null, currentCallId=null, isCaller=false, micOn=true, camOn=true;
-
-// Config WebRTC - STUN gratuit de Google + TURN gratuit pour que ça passe partout
-const RTC_CONFIG = {
-  iceServers:[
-    {urls:'stun:stun.l.google.com:19302'},
-    {urls:'stun:stun1.l.google.com:19302'},
-    {urls:'turn:openrelay.metered.ca:80', username:'openrelayproject', credential:'openrelayproject'},
-    {urls:'turn:openrelay.metered.ca:443', username:'openrelayproject', credential:'openrelayproject'}
-  ]
-};
-
-function creerPC(callId){
-  pc = new RTCPeerConnection(RTC_CONFIG);
-  pc.ontrack = function(e){ document.getElementById('remoteVideo').srcObject = e.streams[0]; };
-  pc.onicecandidate = function(e){
-    if(e.candidate){
-      const key = isCaller ? 'callerCandidates' : 'calleeCandidates';
-      db.ref('calls/' + callId + '/' + key).push(e.candidate.toJSON());
-    }
-  };
-  pc.onconnectionstatechange = function(){
-    document.getElementById('status').innerText = 'État : ' + pc.connectionState;
-    if(pc.connectionState==='connected') document.getElementById('status').innerText='✅ En communication';
-    if(pc.connectionState==='disconnected' || pc.connectionState==='failed') document.getElementById('status').innerText='❌ Connexion perdue';
-  };
-  return pc;
-}
-
-async function getLocalStream(){
-  if(localStream) return localStream;
-  localStream = await navigator.mediaDevices.getUserMedia({video: callType==='video', audio:true});
-  document.getElementById('localVideo').srcObject = localStream;
-  // Si appel audio, on cache ma vidéo
-  if(callType==='audio') document.getElementById('localVideo').style.display='none';
-  return localStream;
-}
-
-// --- MOI J'APPELLE QUELQU'UN ---
-async function lancerAppel(){
-  isCaller=true;
-  currentCallId = 'call_' + myPhone + '_' + targetPhone + '_' + Date.now();
-  document.getElementById('status').innerText='📞 Appel vers '+targetPhone+'...';
-
-  const stream = await getLocalStream();
-  creerPC(currentCallId);
-  stream.getTracks().forEach(t=>pc.addTrack(t, stream));
-
-  const offer = await pc.createOffer();
-  await pc.setLocalDescription(offer);
-
-  // On crée l'appel dans Firebase, l'autre va recevoir la sonnerie
-  await db.ref('calls/' + currentCallId).set({
-    from: myPhone,
-    to: targetPhone,
-    type: callType,
-    status: 'calling',
-    offer: {type: offer.type, sdp: offer.sdp},
-    createdAt: Date.now()
+onAuthStateChanged(auth, user => {
+  if(!user) return;
+  // Ecouter si quelqu'un m'appelle
+  onValue(ref(db, "calls/" + user.uid), async (snap) => {
+    const data = snap.val();
+    if(!data || !data.offer || pc) return;
+    if(!confirm("Appel entrant, décrocher ?")) { remove(ref(db, "calls/" + user.uid)); return; }
+    await startCall(data.video, true, data);
   });
-
-  // J'écoute la réponse
-  db.ref('calls/' + currentCallId + '/answer').on('value', async snap=>{
-    if(snap.exists() && pc.signalingState!=='stable'){
-      await pc.setRemoteDescription(new RTCSessionDescription(snap.val()));
-      document.getElementById('status').innerText='✅ Appel accepté';
-    }
-  });
-  // J'écoute les candidats de l'autre
-  db.ref('calls/' + currentCallId + '/calleeCandidates').on('child_added', snap=>{
-    if(pc) pc.addIceCandidate(new RTCIceCandidate(snap.val())).catch(()=>{});
-  });
-  // J'écoute si l'autre raccroche / refuse
-  db.ref('calls/' + currentCallId + '/status').on('value', snap=>{
-    const s = snap.val();
-    if(s==='rejected'){ alert('❌ Appel refusé'); raccrocher(true); }
-    if(s==='ended'){ raccrocher(true); }
-  });
-}
-
-// --- QUELQU'UN M'APPELLE, J'ÉCOUTE EN FOND ---
-db.ref('calls').orderByChild('to').equalTo(myPhone).on('child_added', async snap=>{
-  const call = snap.val(); const callId = snap.key;
-  if(call.status !== 'calling') return;
-  // Si je suis déjà en appel, je refuse automatiquement
-  if(currentCallId){ db.ref('calls/'+callId+'/status').set('rejected'); return; }
-
-  currentCallId = callId;
-  document.getElementById('callerPhone').innerText = call.from + ' • ' + (call.type==='video' ? 'Appel vidéo' : 'Appel vocal');
-  document.getElementById('callerName').innerText = '📞 Appel entrant...';
-  document.getElementById('incoming').style.display='flex';
-  // Sonnerie
-  try{ const a=new Audio('https://actions.google.com/sounds/v1/alarms/phone_call.ogg'); a.loop=true; a.play(); window._ringtone=a; }catch(e){}
 });
 
-async function accepterAppel(){
-  document.getElementById('incoming').style.display='none';
-  if(window._ringtone) window._ringtone.pause();
-  isCaller=false;
-  document.getElementById('status').innerText='✅ Connexion...';
+async function startCall(video=true, isAnswer=false, incoming=null){
+  const user = auth.currentUser;
+  callId = isAnswer ? user.uid : otherUid;
+  if(!callId) return alert("Pas de destinataire");
 
-  const stream = await getLocalStream();
-  creerPC(currentCallId);
-  stream.getTracks().forEach(t=>pc.addTrack(t, stream));
-
-  const snap = await db.ref('calls/' + currentCallId).once('value');
-  const call = snap.val();
-  await pc.setRemoteDescription(new RTCSessionDescription(call.offer));
-  const answer = await pc.createAnswer();
-  await pc.setLocalDescription(answer);
-  await db.ref('calls/' + currentCallId + '/answer').set({type: answer.type, sdp: answer.sdp});
-  await db.ref('calls/' + currentCallId + '/status').set('accepted');
-
-  db.ref('calls/' + currentCallId + '/callerCandidates').on('child_added', s=>{
-    if(pc) pc.addIceCandidate(new RTCIceCandidate(s.val())).catch(()=>{});
+  pc = new RTCPeerConnection({ iceServers: [{ urls: "stun:stun.l.google.com:19302" }] });
+  localStream = await navigator.mediaDevices.getUserMedia({ video: video, audio: true });
+  document.getElementById("local").srcObject = localStream;
+  localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
+  pc.ontrack = e => document.getElementById("remote").srcObject = e.streams[0];
+  pc.onicecandidate = e => {
+    if(e.candidate) update(ref(db, "calls/" + callId), { candidate: JSON.stringify(e.candidate) });
+  };
+  onValue(ref(db, "calls/" + callId), async (snap) => {
+    const d = snap.val(); if(!d) return;
+    if(d.answer && !pc.currentRemoteDescription) await pc.setRemoteDescription(new RTCSessionDescription(JSON.parse(d.answer)));
+    if(d.candidate && pc.remoteDescription) { try{ await pc.addIceCandidate(new RTCIceCandidate(JSON.parse(d.candidate))); }catch(e){} }
   });
-  db.ref('calls/' + currentCallId + '/status').on('value', s=>{
-    if(s.val()==='ended') raccrocher(true);
-  });
-}
 
-function refuserAppel(){
-  document.getElementById('incoming').style.display='none';
-  if(window._ringtone) window._ringtone.pause();
-  if(currentCallId) db.ref('calls/' + currentCallId + '/status').set('rejected');
-  currentCallId=null;
+  if(!isAnswer){
+    const offer = await pc.createOffer(); await pc.setLocalDescription(offer);
+    await set(ref(db, "calls/" + callId), { offer: JSON.stringify(offer), video: video, from: user.uid });
+  } else {
+    await pc.setRemoteDescription(new RTCSessionDescription(JSON.parse(incoming.offer)));
+    const answer = await pc.createAnswer(); await pc.setLocalDescription(answer);
+    await update(ref(db, "calls/" + callId), { answer: JSON.stringify(answer) });
+  }
 }
-
-async function raccrocher(silent){
-  try{
-    if(currentCallId && !silent) await db.ref('calls/' + currentCallId + '/status').set('ended');
-    if(pc) pc.close();
-    if(localStream) localStream.getTracks().forEach(t=>t.stop());
-    if(window._ringtone) window._ringtone.pause();
-  }catch(e){}
-  setTimeout(()=>{ location.href='index.html'; }, 300);
-}
-
-function toggleMic(){
-  if(!localStream) return;
-  micOn=!micOn;
-  localStream.getAudioTracks().forEach(t=>t.enabled=micOn);
-  document.getElementById('btnMic').innerText = micOn ? '🎤 MICRO' : '🔇 MUET';
-}
-function toggleCam(){
-  if(!localStream) return;
-  camOn=!camOn;
-  localStream.getVideoTracks().forEach(t=>t.enabled=camOn);
-  document.getElementById('btnCam').innerText = camOn ? '📷 CAMÉRA' : '📷 CAM OFF';
-}
-
-// Si on ouvre avec ?to=..., on appelle direct
-if(targetPhone) lancerAppel();
-else document.getElementById('status').innerText='📞 En attente d’appel... Laisse cette page ouverte pour recevoir.';
+window.startCall = startCall;
+window.hangup = async () => {
+  if(pc) pc.close(); if(localStream) localStream.getTracks().forEach(t=>t.stop());
+  if(callId) remove(ref(db, "calls/" + callId));
+  location.reload();
+};
 </script>
 </body>
 </html>
