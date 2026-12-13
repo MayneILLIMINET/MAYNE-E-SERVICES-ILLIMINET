@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mon Lecteur Hors Ligne</title>
+<style>
+body{background:#111;color:#fff;font-family:sans-serif;text-align:center;padding:20px}
+button{padding:10px 15px;border-radius:10px;border:none;background:#00c853;color:#fff;font-size:16px;margin:5px}
+video,audio{width:100%;max-width:600px;border-radius:15px;background:#000;margin-top:15px}
+#liste{text-align:left;max-width:600px;margin:15px auto}
+.item{padding:10px;background:#222;border-radius:10px;margin:5px;cursor:pointer}
+.item.actif{background:#00c853}
+input{margin:10px}
+</style>
+</head>
+<body>
+
+<h2>🎵 Mon Lecteur Hors Ligne</h2>
+<p>Choisis tes musiques / vidéos sur ton appareil</p>
+
+<input type="file" id="fichiers" accept="audio/*,video/*" multiple>
+<br>
+<button onclick="prev()">⏮ Précédent</button>
+<button onclick="togglePlay()">⏯ Play / Pause</button>
+<button onclick="next()">Suivant ⏭</button>
+
+<video id="lecteur" controls playsinline></video>
+<h3 id="titre">Aucun fichier</h3>
+
+<div id="liste"></div>
+
+<script>
+let fichiers = [];
+let index = 0;
+const lecteur = document.getElementById("lecteur");
+const titre = document.getElementById("titre");
+const listeDiv = document.getElementById("liste");
+
+document.getElementById("fichiers").addEventListener("change", (e) => {
+  fichiers = Array.from(e.target.files);
+  index = 0;
+  afficherListe();
+  jouer(index);
+});
+
+function afficherListe(){
+  listeDiv.innerHTML = "";
+  fichiers.forEach((f, i) => {
+    let div = document.createElement("div");
+    div.className = "item" + (i===index ? " actif" : "");
+    div.textContent = (i+1) + ". " + f.name;
+    div.onclick = () => jouer(i);
+    listeDiv.appendChild(div);
+  });
+}
+
+function jouer(i){
+  if(!fichiers[i]) return;
+  index = i;
+  lecteur.src = URL.createObjectURL(fichiers[i]);
+  titre.textContent = fichiers[i].name;
+  lecteur.play();
+  afficherListe();
+}
+
+function next(){ if(index < fichiers.length-1) jouer(index+1); }
+function prev(){ if(index > 0) jouer(index-1); }
+function togglePlay(){ lecteur.paused ? lecteur.play() : lecteur.pause(); }
+lecteur.onended = () => next();
+</script>
+</body>
+</html>
