@@ -20,8 +20,7 @@ body{background:#0e0e0e;color:#fff;font-family:system-ui;margin:0}
 .btn:disabled{opacity:.5}
 #lockScreen{position:fixed;inset:0;background:#0e0e0e;z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px}
 .lock-box{background:#1e1e1e;border:2px solid #ff5000;border-radius:16px;width:100%;max-width:380px;padding:20px;text-align:center}
-.lock-box h2{color:#ffeb3b;margin:0 0 6px 0;font-size:18px}
-.lock-box p{font-size:12px;color:#aaa;line-height:1.5;margin:0 0 14px 0}
+.lock-box h2{color:#ffeb3b;margin:0 0 14px 0;font-size:18px}
 .lock-box input{width:100%;background:#000;color:#fff;border:1px solid #444;border-radius:10px;padding:12px;margin-bottom:8px;font-size:13px;outline:none}
 .lock-box input:focus{border-color:#ff5000}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding:12px 10px 6px;scrollbar-width:none}
@@ -84,7 +83,6 @@ body{background:#0e0e0e;color:#fff;font-family:system-ui;margin:0}
 .hist-day{display:flex;justify-content:space-between;align-items:center;background:#000;border:1px solid #333;border-radius:10px;padding:10px;cursor:pointer}
 .hist-day.active{border-color:#ff5000;background:#2a1500}
 .hist-day b{color:#0f0}
-/* EMAILS_INDEX - NOUVEAU DESIGN - RIEN NE DEBORDE */
 .email-idx-title{color:#00e5ff;font-size:12px;font-weight:900;margin:14px 0 8px;border-left:4px solid #00e5ff;padding-left:8px}
 .email-idx-card{background:#062a30;border:1px solid #00bcd4;border-radius:12px;padding:10px;margin-bottom:8px;overflow:hidden}
 .email-idx-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap}
@@ -99,12 +97,11 @@ body{background:#0e0e0e;color:#fff;font-family:system-ui;margin:0}
 <div class="lock-box">
 <div style="font-size:36px">🔒</div>
 <h2>ADMIN VERROUILLÉ</h2>
-<p>Connexion par email d'abord pour ouvrir l'admin.<br>La connexion par numéro seule ne suffit plus pour les soldes.</p>
-<input id="lockEmail" type="email" placeholder="Email admin" autocomplete="email">
-<input id="lockPass" type="password" placeholder="Mot de passe admin" autocomplete="current-password">
-<button class="btn btn-green" style="width:100%;padding:12px" id="btnLockLogin" onclick="loginEmailAdmin()">🔓 OUVRIR L'ADMIN</button>
-<div id="lockError" style="font-size:11px;color:#ff6b6b;margin-top:10px;min-height:16px"></div>
-<div style="font-size:10px;color:#666;margin-top:8px">Si tu as oublié ton mot de passe, réinitialise-le dans Firebase Console &gt; Authentication.</div>
+<input id="lockEmail" type="email" placeholder="Email" autocomplete="email">
+<input id="lockPass" type="password" placeholder="Mot de passe" autocomplete="current-password">
+<button class="btn btn-green" style="width:100%;padding:12px" id="btnLockLogin" onclick="loginEmailAdmin()">🔓 OUVRIR</button>
+<div id="lockError" style="font-size:12px;color:#ff6b6b;margin-top:10px;min-height:16px;word-break:break-all"></div>
+<div id="lockDebug" style="font-size:10px;color:#888;margin-top:8px;word-break:break-all"></div>
 </div>
 </div>
 <div class="app">
@@ -123,10 +120,10 @@ body{background:#0e0e0e;color:#fff;font-family:system-ui;margin:0}
 <button class="tab" id="tab-daily" onclick="switchMain('daily')">📊 JOURNALIER <i id="bubble-daily">0</i></button>
 </div>
 <div id="sec-users" class="section">
-<div class="h2">1 / TOUS LES USERS — Clique sur un user pour voir toutes ses infos</div>
+<div class="h2">1 / TOUS LES USERS</div>
 <input id="searchUser" class="input" placeholder="🔍 Rechercher nom, prénom, numéro, email..." oninput="filterUsers()">
 <div class="stats">
-<button class="btn-full" style="background:#6c757d;margin-top:8px" onclick="nettoyerEmailsIndexOrphelins()">🧹 NETTOYER EMAILS_INDEX — Supprimer les emails des users déjà supprimés</button>
+<button class="btn-full" style="background:#6c757d;margin-top:8px" onclick="nettoyerEmailsIndexOrphelins()">🧹 NETTOYER EMAILS_INDEX</button>
 <div id="emailsIndexInfo" style="font-size:11px;color:#aaa;text-align:center;margin-top:6px">Chargement emails_index...</div>
 <div class="stat"><b id="uCount">0</b><span>USERS</span></div>
 <div class="stat"><b id="uSolde" style="color:#0f0">0</b><span>SOLDE TOTAL</span></div>
@@ -162,7 +159,7 @@ body{background:#0e0e0e;color:#fff;font-family:system-ui;margin:0}
 </div>
 <input id="searchDaily" class="input" placeholder="🔍 Rechercher user journalier..." oninput="renderDaily()">
 <div class="list" id="listDaily" style="margin-top:10px"><div class="empty">Chargement journalier...</div></div>
-<div class="h2">📅 HISTORIQUE DES JOURS — Clique sur un jour pour voir le détail</div>
+<div class="h2">📅 HISTORIQUE DES JOURS</div>
 <div class="list" id="listDailyHistory"><div class="empty">Chargement historique...</div></div>
 </div>
 </div>
@@ -182,18 +179,40 @@ let emailUnlocked=false;
 function getPhone(){ try{ let p=JSON.parse(localStorage.getItem('mayne_current_user')||'{}')?.phone; if(p) return p; }catch(e){} return null; }
 function isAdmin(p){ if(!p) return false; const c=p.replace(/\D/g,''); return ADMIN_LIST.some(a=> c.endsWith(a.replace(/\D/g,'').slice(-8))); }
 const curPhone=getPhone();
-document.getElementById('adminPhone').innerText='Admin: '+(curPhone||'—')+' ✅ Email requis';
+document.getElementById('adminPhone').innerText='Admin: '+(curPhone||'—')+' ✅';
 async function loginEmailAdmin(){
-  const email=(document.getElementById('lockEmail').value||'').trim();
-  const pass=document.getElementById('lockPass').value||'';
   const errEl=document.getElementById('lockError');
-  if(!email||!pass){ errEl.innerText='Mets ton email admin + mot de passe.'; return; }
-  const btn=document.getElementById('btnLockLogin'); btn.disabled=true; btn.innerText='⏳ Vérification...'; errEl.innerText='';
-  try{ await firebase.auth().signInWithEmailAndPassword(email,pass); document.getElementById('lockPass').value=''; }
-  catch(e){ errEl.innerText='Email ou mot de passe incorrect. Vérifie dans Firebase Console > Authentication.'; btn.disabled=false; btn.innerText='🔓 OUVRIR L\'ADMIN'; }
+  const dbgEl=document.getElementById('lockDebug');
+  const btn=document.getElementById('btnLockLogin');
+  try{
+    const email=(document.getElementById('lockEmail').value||'').trim();
+    const pass=document.getElementById('lockPass').value||'';
+    errEl.innerText=''; dbgEl.innerText='';
+    if(!email||!pass){ errEl.innerText='ERREUR : CHAMP VIDE'; return; }
+    btn.disabled=true; btn.innerText='⏳ ...';
+    dbgEl.innerText='Tentative...';
+    try{ await firebase.auth().signOut(); }catch(e){}
+    const cred = await firebase.auth().signInWithEmailAndPassword(email,pass);
+    dbgEl.innerText='OK : '+(cred.user.email||'connecté');
+    document.getElementById('lockPass').value='';
+    setTimeout(()=>{
+      if(document.getElementById('lockScreen').style.display!=='none'){
+        errEl.innerText='ERREUR : CONNEXION OK MAIS ÉCRAN BLOQUÉ - RECHARGE LA PAGE';
+        btn.disabled=false; btn.innerText='🔓 OUVRIR';
+      }
+    },2000);
+  }catch(e){
+    const code = e.code || 'ERREUR INCONNUE';
+    const msg = e.message || '';
+    errEl.innerText = 'ERREUR : ' + code;
+    dbgEl.innerText = msg;
+    alert('ERREUR CONNEXION : ' + code + '\n' + msg);
+    console.log('LOGIN ERROR', code, msg);
+    btn.disabled=false; btn.innerText='🔓 OUVRIR';
+  }
 }
 async function logoutEmailAdmin(){
-  try{ await firebase.auth().signOut(); document.getElementById('lockScreen').style.display='flex'; document.getElementById('btnLockLogin').disabled=false; document.getElementById('btnLockLogin').innerText='🔓 OUVRIR L\'ADMIN'; }catch(e){ showToast('❌ '+e.message,true); }
+  try{ await firebase.auth().signOut(); document.getElementById('lockScreen').style.display='flex'; document.getElementById('btnLockLogin').disabled=false; document.getElementById('btnLockLogin').innerText='🔓 OUVRIR'; }catch(e){ showToast('❌ '+e.message,true); }
 }
 function needEmailForSolde(){ if(emailUnlocked) return true; showToast('🔒 Ouvre d’abord l’admin avec ton email',true); document.getElementById('lockScreen').style.display='flex'; return false; }
 const SERVICES = [
@@ -287,7 +306,7 @@ async function openUserDetail(phone){
   var sorted=[...order.filter(k=>keys.includes(k)), ...keys.filter(k=>!order.includes(k))];
   if(!sorted.includes('phone')) sorted.unshift('phone');
   document.getElementById('mTitle').innerText='👤 '+(u.nom||'')+' '+(u.prenom||'')+' — '+phone;
-  var html='<div style="font-size:11px;color:#aaa;margin-bottom:10px">Toutes les infos stockées dans Firebase pour ce user.<br>🗑️ = efface juste cette info • ✏️ = modifie juste cette info</div>';
+  var html='<div style="font-size:11px;color:#aaa;margin-bottom:10px">Toutes les infos stockées dans Firebase pour ce user.</div>';
   html+='<div class="row" style="background:#111;border-radius:8px;padding:10px"><span>📱 Numéro (clé Firebase)</span><b style="color:#ffeb3b">'+phone+'</b></div>';
   html+='<div class="h2" style="margin-top:12px">📋 INFOS CLIENTS / '+phone+'</div>';
   sorted.forEach(function(k){
@@ -297,7 +316,6 @@ async function openUserDetail(phone){
     var isMoney = (k==='solde'||k==='commission'||k==='recompense');
     html+='<div class="row"><span>'+k+'</span><b style="color:'+(isMoney?'#0f0':'#fff')+'">'+esc(display).slice(0,120)+'</b><div style="display:flex;gap:4px"><button class="btn-row-edit" onclick="editField(\''+phone+'\',\''+k+'\',\''+esc(display).slice(0,100)+'\')">✏️</button><button class="btn-row-del" onclick="deleteField(\''+phone+'\',\''+k+'\')">🗑️</button></div></div>';
   });
-  // EMAILS_INDEX - NOUVELLE MISE EN PAGE - AUCUN DEBORDEMENT
   html+='<div class="email-idx-title">📧 EMAILS_INDEX — '+emailsIndex.length+' email(s)</div>';
   if(emailsIndex.length===0){
     html+='<div class="email-idx-card"><div class="email-idx-email" style="color:#aaa">Aucun email dans emails_index pour ce phone</div></div>';
@@ -316,7 +334,7 @@ async function openUserDetail(phone){
   document.getElementById('modal').style.display='flex';
 }
 async function deleteEmailIndex(emailKey, phone){
-  if(!confirm('Effacer cet email de emails_index ?\n' + emailKey.replace(/,/g, '.') + '\nLe user pourra se réinscrire avec cet email.')) return;
+  if(!confirm('Effacer cet email de emails_index ?\n' + emailKey.replace(/,/g, '.'))) return;
   try{ await db.ref('emails_index/' + emailKey).remove(); showToast('✅ Email effacé de emails_index'); setTimeout(function(){ openUserDetail(phone); }, 300); }catch(e){ showToast('❌ ' + e.message, true); }
 }
 async function editFieldUsers(phone, field, oldVal){
@@ -347,7 +365,7 @@ async function saveUserEditAll(phone){
 }
 async function deleteField(phone, field){
   if((field==='solde'||field==='commission'||field==='recompense') && !needEmailForSolde()) return;
-  if(!confirm('Effacer juste "'+field+'" pour '+phone+' ?\nLes autres infos restent intactes.')) return;
+  if(!confirm('Effacer juste "'+field+'" pour '+phone+' ?')) return;
   try{ await db.ref('clients/'+phone+'/'+field).remove(); showToast('✅ "'+field+'" effacé pour '+phone); setTimeout(function(){ openUserDetail(phone); },300); }catch(e){ showToast('❌ '+e.message,true); }
 }
 async function deleteUser(phone, nom){
@@ -355,7 +373,7 @@ async function deleteUser(phone, nom){
   let client = null;
   try{ const snap = await db.ref('clients/' + phone).once('value'); client = snap.val() || null; }catch(e){}
   const nomAffiche = (nom || (client && (client.nom + ' ' + (client.prenom||''))) || phone);
-  if(!confirm('🗑️ SUPPRIMER DÉFINITIVEMENT ' + nomAffiche + ' (' + phone + ') ?\n\nTout sera effacé : compte + email dans emails_index + commandes.\nIl pourra se réinscrire avec le même email.\n\nC’est irréversible.')) return;
+  if(!confirm('🗑️ SUPPRIMER DÉFINITIVEMENT ' + nomAffiche + ' (' + phone + ') ?')) return;
   try{
     const updates = {}; updates['clients/' + phone] = null; updates['users/' + phone] = null;
     if(client && client.email){ const emailKey = String(client.email).toLowerCase().trim().replace(/\./g, ','); updates['emails_index/' + emailKey] = null; }
@@ -365,7 +383,7 @@ async function deleteUser(phone, nom){
       try{ const snapCmd = await db.ref(path).orderByChild('phone').equalTo(phone).once('value'); snapCmd.forEach(function(ch){ updates[path + '/' + ch.key] = null; }); }catch(e){}
       try{ const snapCmd2 = await db.ref(path).orderByChild('clientPhone').equalTo(phone).once('value'); snapCmd2.forEach(function(ch){ updates[path + '/' + ch.key] = null; }); }catch(e){}
     }
-    await db.ref().update(updates); closeModal(); showToast('✅ ' + nomAffiche + ' supprimé totalement. Son email est libre.');
+    await db.ref().update(updates); closeModal(); showToast('✅ ' + nomAffiche + ' supprimé totalement.');
   }catch(e){ showToast('❌ Suppression échouée : ' + e.message, true); console.log('deleteUser error:', e); }
 }
 async function loadAllCounts(){
@@ -438,7 +456,7 @@ document.getElementById('dTotal').innerText=fmt(totAll); document.getElementById
 }
 function renderDaily(){
 const q=(document.getElementById('searchDaily')?.value||'').toLowerCase(); const el=document.getElementById('listDaily'); let list=dailyData.filter(r=> (r.nom||'').toLowerCase().includes(q)||r.phone.includes(q)); if(list.length===0){ el.innerHTML='<div class="empty">Aucun forfait / transfert ce jour-là</div>'; return; } el.innerHTML='';
-list.forEach((r,idx)=>{ const div=document.createElement('div'); div.className='card'; div.innerHTML=`<div class="card-top"><div><div class="user-name">${r.nom||'User'}<small>${r.phone}</small></div><div style="font-size:16px;font-weight:900;color:#0f0;margin-top:4px">Total jour : ${fmt(r.total)}</div></div><span class="badge ok">#${idx+1}</span></div><div class="card-grid two"><div class="kv"><b>📦 FORFAITS</b><span>${r.f_count} cmd • ${fmt(r.f_total)}<br><small style="color:#aaa">✅ ${r.f_valide} validé • ⏳ ${r.f_encours} en cours</small></span></div><div class="kv"><b>📤 ENVOI</b><span>${r.envoi_count} cmd • ${fmt(r.envoi_total)}<br><small style="color:#aaa">✅ ${r.envoi_valide} validé • ⏳ ${r.envoi_encours} en cours</small></span></div></div><div class="card-grid two" style="margin-top:6px"><div class="kv"><b>📥 RETRAIT</b><span>${r.retrait_count} cmd • ${fmt(r.retrait_total)}<br><small style="color:#aaa">✅ ${r.retrait_valide} validé • ⏳ ${r.retrait_encours} en cours</small></span></div><div class="kv"><b>💰 TOTAL JOUR</b><span>${fmt(r.total)}</span></div></div><div style="font-size:11px;color:#ffeb3b;margin-top:8px">Calcul du ${fmtDateFR(dailyDateKey)} — Forfait + Envoi + Retrait séparés</div>`; el.appendChild(div); });
+list.forEach((r,idx)=>{ const div=document.createElement('div'); div.className='card'; div.innerHTML=`<div class="card-top"><div><div class="user-name">${r.nom||'User'}<small>${r.phone}</small></div><div style="font-size:16px;font-weight:900;color:#0f0;margin-top:4px">Total jour : ${fmt(r.total)}</div></div><span class="badge ok">#${idx+1}</span></div><div class="card-grid two"><div class="kv"><b>📦 FORFAITS</b><span>${r.f_count} cmd • ${fmt(r.f_total)}<br><small style="color:#aaa">✅ ${r.f_valide} validé • ⏳ ${r.f_encours} en cours</small></span></div><div class="kv"><b>📤 ENVOI</b><span>${r.envoi_count} cmd • ${fmt(r.envoi_total)}<br><small style="color:#aaa">✅ ${r.envoi_valide} validé • ⏳ ${r.envoi_encours} en cours</small></span></div></div><div class="card-grid two" style="margin-top:6px"><div class="kv"><b>📥 RETRAIT</b><span>${r.retrait_count} cmd • ${fmt(r.retrait_total)}<br><small style="color:#aaa">✅ ${r.retrait_valide} validé • ⏳ ${r.retrait_encours} en cours</small></span></div><div class="kv"><b>💰 TOTAL JOUR</b><span>${fmt(r.total)}</span></div></div><div style="font-size:11px;color:#ffeb3b;margin-top:8px">Calcul du ${fmtDateFR(dailyDateKey)}</div>`; el.appendChild(div); });
 }
 async function loadDailyHistory(){
   var el=document.getElementById('listDailyHistory'); el.innerHTML='<div class="empty">Calcul historique...</div>'; var hist={};
@@ -454,11 +472,11 @@ firebase.auth().onAuthStateChanged(function(user){
   emailUnlocked = isEmail;
   if(isEmail){
     document.getElementById('lockScreen').style.display='none';
-    document.getElementById('adminPhone').innerText='Admin: '+(curPhone||'—')+' ✅ Débloqué par email';
+    document.getElementById('adminPhone').innerText='Admin ✅';
     if(!_authLoaded){ _authLoaded=true; loadUsers(); loadAllCounts(); loadDaily(); loadDailyHistory(); }
   } else {
     document.getElementById('lockScreen').style.display='flex';
-    const btn=document.getElementById('btnLockLogin'); if(btn){ btn.disabled=false; btn.innerText='🔓 OUVRIR L\'ADMIN'; }
+    const btn=document.getElementById('btnLockLogin'); if(btn){ btn.disabled=false; btn.innerText='🔓 OUVRIR'; }
   }
 });
 async function nettoyerEmailsIndexOrphelins(){
@@ -470,11 +488,11 @@ async function nettoyerEmailsIndexOrphelins(){
     const phonesExistants = new Set(); snapClients.forEach(function(ch){ phonesExistants.add(String(ch.key)); });
     const orphelins = []; snapIndex.forEach(function(ch){ const phone = String(ch.val()); if(!phonesExistants.has(phone)){ orphelins.push({ key: ch.key, email: String(ch.key).replace(/,/g, '.'), phone: phone }); } });
     const infoEl = document.getElementById('emailsIndexInfo'); if(infoEl) infoEl.innerText = '📧 emails_index : ' + snapIndex.numChildren() + ' emails | 🗑️ Orphelins : ' + orphelins.length;
-    if(orphelins.length === 0){ showToast('✅ Aucun email orphelin. Tout est propre.'); return; }
+    if(orphelins.length === 0){ showToast('✅ Aucun email orphelin.'); return; }
     const liste = orphelins.slice(0, 10).map(o => '• ' + o.email + ' → ' + o.phone).join('\n'); const reste = orphelins.length > 10 ? '\n... et ' + (orphelins.length - 10) + ' autres' : '';
-    if(!confirm('🧹 NETTOYER ' + orphelins.length + ' EMAILS ORPHELINS ?\n\nCes emails pointent vers des users déjà supprimés, ils bloquent la réinscription :\n\n' + liste + reste + '\n\nIls seront effacés définitivement.')) return;
+    if(!confirm('🧹 NETTOYER ' + orphelins.length + ' EMAILS ORPHELINS ?\n\n' + liste + reste)) return;
     const updates = {}; orphelins.forEach(function(o){ updates['emails_index/' + o.key] = null; }); await db.ref().update(updates);
-    if(infoEl) infoEl.innerText = '✅ ' + orphelins.length + ' emails orphelins effacés. emails_index propre.'; showToast('✅ ' + orphelins.length + ' emails orphelins effacés. Ces emails peuvent se réinscrire.');
+    if(infoEl) infoEl.innerText = '✅ ' + orphelins.length + ' emails orphelins effacés.'; showToast('✅ ' + orphelins.length + ' emails orphelins effacés.');
   }catch(e){ showToast('❌ Nettoyage échoué : ' + e.message, true); console.log('nettoyerEmailsIndexOrphelins:', e); }
 }
 async function refreshEmailsIndexInfo(){
