@@ -18,6 +18,12 @@ body{background:#0e0e0e;color:#fff;font-family:system-ui;margin:0}
 .btn-orange{background:#ff5000;color:#fff}
 .btn-green{background:#28a745;color:#fff}
 .btn:disabled{opacity:.5}
+/* VERROUILLAGE AVANT ACCES */
+#lockScreen{position:fixed;inset:0;background:#0e0e0e;z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px}
+.lock-box{background:#1e1e1e;border:2px solid #ff5000;border-radius:16px;width:100%;max-width:380px;padding:20px;text-align:center}
+.lock-box h2{color:#ffeb3b;margin:0 0 14px 0;font-size:18px}
+.lock-box input{width:100%;background:#000;color:#fff;border:1px solid #444;border-radius:10px;padding:12px;margin-bottom:8px;font-size:13px;outline:none}
+.lock-box input:focus{border-color:#ff5000}
 .auth-bar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:10px;background:#2a1500;border:1px solid #ff5000;border-radius:10px;margin:10px}
 .auth-bar.unlocked{background:#0a2a0a;border-color:#28a745}
 .auth-bar b{font-size:12px}
@@ -83,9 +89,25 @@ body{background:#0e0e0e;color:#fff;font-family:system-ui;margin:0}
 .hist-day{display:flex;justify-content:space-between;align-items:center;background:#000;border:1px solid #333;border-radius:10px;padding:10px;cursor:pointer}
 .hist-day.active{border-color:#ff5000;background:#2a1500}
 .hist-day b{color:#0f0}
+/* EMAILS_INDEX PARFAIT */
+.email-idx-title{color:#00e5ff;font-size:12px;font-weight:900;margin:14px 0 8px;border-left:4px solid #00e5ff;padding-left:8px}
+.email-idx-card{background:#062a30;border:1px solid #00bcd4;border-radius:12px;padding:12px;margin-bottom:8px;width:100%;overflow:hidden;display:block}
+.email-idx-line1{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;width:100%}
+.email-idx-email{font-size:12px;font-weight:800;color:#00e5ff;word-break:break-all;overflow-wrap:anywhere;flex:1;min-width:0;line-height:1.4}
+.email-idx-phone{font-size:11px;font-weight:900;color:#000;background:#ffeb3b;padding:4px 8px;border-radius:999px;white-space:nowrap;flex-shrink:0}
+.email-idx-key{font-size:10px;color:#8fdde6;word-break:break-all;overflow-wrap:anywhere;margin-top:8px;line-height:1.4;background:rgba(0,0,0,.3);padding:6px 8px;border-radius:8px}
+.email-idx-actions{display:flex;justify-content:flex-end;margin-top:8px}
 </style>
 </head>
 <body>
+<div id="lockScreen"><div class="lock-box">
+<div style="font-size:36px">🔒</div><h2>ADMIN VERROUILLÉ</h2>
+<input id="lockEmail" type="email" placeholder="Email" autocomplete="email">
+<input id="lockPass" type="password" placeholder="Mot de passe" autocomplete="current-password">
+<button class="btn btn-green" style="width:100%;padding:12px" id="btnLockLogin" onclick="loginLockEmail()">🔓 OUVRIR</button>
+<div id="lockError" style="font-size:12px;color:#ff6b6b;margin-top:10px;min-height:16px;word-break:break-all"></div>
+<div id="lockDebug" style="font-size:10px;color:#888;margin-top:8px;word-break:break-all"></div>
+</div></div>
 <div class="app">
 <div class="top">
 <div><div class="top-title">🔧 ADMIN FINAL MAYNE</div><div class="top-sub" id="adminPhone">Connexion...</div></div>
@@ -93,14 +115,12 @@ body{background:#0e0e0e;color:#fff;font-family:system-ui;margin:0}
 <a href="onesignal.html" class="btn btn-green">📣 ONESIGNAL</a>
 <a href="statut.html" class="btn btn-home">STATUT 🧭</a>
 <button class="btn btn-orange" id="btnReload" onclick="loadAllCounts();loadDaily();loadDailyHistory();">🔄 RELOAD</button>
+<button class="btn btn-home" onclick="lockAgain()">🔒 VERROUILLER</button>
 </div>
 </div>
 <div id="authBar" class="auth-bar">
-<div style="flex:1;min-width:180px"><b id="authTitle">🔒 Mode Numéro - Solde bloqué</b><br><span id="authSub">Tu peux voir et valider. Pour changer solde / commission / épargne, débloque avec ton email.</span></div>
-<input id="emailAdminInput" type="email" placeholder="Email admin : topalmayne@gmail.com" value="topalmayne@gmail.com">
-<input id="passAdminInput" type="password" placeholder="Mot de passe Firebase">
-<button class="btn btn-green" id="btnEmailLogin" onclick="loginEmailAdmin()">🔓 DÉBLOQUER SOLDE</button>
-<button class="btn btn-home" id="btnEmailLogout" onclick="logoutEmailAdmin()" style="display:none">🔒 REVERROUILLER</button>
+<div style="flex:1;min-width:180px"><b id="authTitle">✅ Accès débloqué</b><br><span id="authSub">Connexion d'habitude active.</span></div>
+<button class="btn btn-home" id="btnEmailLogout" onclick="lockAgain()">🔒 REVERROUILLER</button>
 </div>
 <div class="tabs">
 <button class="tab active" id="tab-users" onclick="switchMain('users')">👥 TOUS LES USERS</button>
@@ -165,53 +185,71 @@ function showToast(msg,isErr){const t=document.getElementById('toast');t.innerTe
 const ADMIN_LIST=["0158612131","2290158612131","158612131"];
 const ADMIN_EMAIL="topalmayne@gmail.com";
 let emailUnlocked=false;
+let emailVerified=false;
+let gatePassed=false;
+let authLoaded=false;
 function getPhone(){ try{ let p=JSON.parse(localStorage.getItem('mayne_current_user')||'{}')?.phone; if(p) return p; }catch(e){} return null; }
 function isAdmin(p){ if(!p) return false; const c=p.replace(/\D/g,''); return ADMIN_LIST.some(a=> c.endsWith(a.replace(/\D/g,'').slice(-8))); }
 const curPhone=getPhone();
-if(!isAdmin(curPhone)){ document.body.innerHTML='<div style="padding:40px;text-align:center;color:#fff">⛔ ATTENTION <br>'+ (curPhone||'non connecté')+'<br><a href="index.html" style="color:#ff5000">Retour</a></div>'; throw 'not admin'; }
-document.getElementById('adminPhone').innerText='Admin: '+curPhone+' ✅';
-// ===== DOUBLE CONNEXION : NUMERO + EMAIL =====
+document.getElementById('adminPhone').innerText='Admin: '+(curPhone||'—')+' ✅';
+// ===== 1. VERROUILLAGE AVANT ACCES - EMAIL D'ABORD =====
 function updateAuthBar(){
   const bar=document.getElementById('authBar');
   const title=document.getElementById('authTitle');
   const sub=document.getElementById('authSub');
-  const btnLogin=document.getElementById('btnEmailLogin');
-  const btnLogout=document.getElementById('btnEmailLogout');
   if(emailUnlocked){
     bar.classList.add('unlocked');
-    title.innerText='✅ Mode Email débloqué - Tu peux changer les soldes';
-    sub.innerText='Connecté en '+ADMIN_EMAIL+' • Sauvegarde solde / commission / épargne autorisée par les règles Firebase.';
-    btnLogin.style.display='none'; btnLogout.style.display='inline-block';
-    document.getElementById('emailAdminInput').style.display='none';
-    document.getElementById('passAdminInput').style.display='none';
+    title.innerText='✅ Accès débloqué - Tu peux changer les soldes';
+    sub.innerText='Connexion d\'habitude active.';
   } else {
     bar.classList.remove('unlocked');
-    title.innerText='🔒 Mode Numéro - Solde bloqué';
-    sub.innerText='Tu peux voir et valider. Pour changer solde / commission / épargne, débloque avec ton email.';
-    btnLogin.style.display='inline-block'; btnLogout.style.display='none';
-    document.getElementById('emailAdminInput').style.display='block';
-    document.getElementById('passAdminInput').style.display='block';
+    title.innerText='🔒 Verrouillé';
+    sub.innerText='Accès non autorisé.';
   }
 }
-async function loginEmailAdmin(){
-  const email=(document.getElementById('emailAdminInput').value||'').trim()||ADMIN_EMAIL;
-  const pass=document.getElementById('passAdminInput').value||'';
-  if(!pass){ showToast('⚠️ Mets ton mot de passe Firebase',true); document.getElementById('passAdminInput').focus(); return; }
-  const btn=document.getElementById('btnEmailLogin'); btn.disabled=true; btn.innerText='⏳ Connexion...';
+async function loginLockEmail(){
+  const errEl=document.getElementById('lockError');
+  const dbgEl=document.getElementById('lockDebug');
+  const btn=document.getElementById('btnLockLogin');
+  errEl.innerText=''; dbgEl.innerText='CLIC RECU...';
+  const email=(document.getElementById('lockEmail').value||'').trim().toLowerCase();
+  const pass=document.getElementById('lockPass').value||'';
+  if(!email||!pass){errEl.innerText='ERREUR : CHAMP VIDE';return;}
+  if(email!==ADMIN_EMAIL){errEl.innerText='ERREUR : ACCES REFUSE';dbgEl.innerText='Email non autorisé';alert('ERREUR : ACCES REFUSE');return;}
+  btn.disabled=true; btn.innerText='⏳ ...'; dbgEl.innerText='Tentative...';
   try{
     await firebase.auth().signInWithEmailAndPassword(email,pass);
-    document.getElementById('passAdminInput').value='';
-    showToast('✅ Débloqué avec '+email);
-  }catch(e){ showToast('❌ Email / mot de passe incorrect : '+e.message,true); }
-  btn.disabled=false; btn.innerText='🔓 DÉBLOQUER SOLDE';
+    document.getElementById('lockPass').value='';
+    // 2. EMAIL OK -> ON PASSE EN ANONYME D'HABITUDE, MAIS ON GARDE LE DEBLOCAGE EN MEMOIRE
+    emailVerified=true; emailUnlocked=true; gatePassed=true;
+    updateAuthBar();
+    document.getElementById('lockScreen').style.display='none';
+    dbgEl.innerText='OK - Passage en connexion d\'habitude...';
+    try{ await firebase.auth().signOut(); await firebase.auth().signInAnonymously(); }catch(e){}
+    if(!authLoaded){authLoaded=true; loadUsers(); loadAllCounts(); loadDaily(); loadDailyHistory();}
+    showToast('✅ Accès débloqué');
+  }catch(e){
+    errEl.innerText='ERREUR : '+(e.code||'');
+    dbgEl.innerText=e.message||'';
+    alert('ERREUR : '+(e.code||'')+'\n'+(e.message||''));
+    btn.disabled=false; btn.innerText='🔓 OUVRIR';
+  }
 }
-async function logoutEmailAdmin(){
-  try{ await firebase.auth().signOut(); await firebase.auth().signInAnonymously(); showToast('🔒 Reverrouillé - Mode Numéro'); }catch(e){ showToast('❌ '+e.message,true); }
+async function lockAgain(){
+  try{ await firebase.auth().signOut(); }catch(e){}
+  emailUnlocked=false; emailVerified=false; gatePassed=false; authLoaded=false;
+  updateAuthBar();
+  document.getElementById('lockScreen').style.display='flex';
+  const btn=document.getElementById('btnLockLogin'); if(btn){btn.disabled=false; btn.innerText='🔓 OUVRIR';}
+  document.getElementById('lockError').innerText=''; document.getElementById('lockDebug').innerText='';
 }
+// Ancien nom gardé pour compatibilité avec les boutons qui existaient
+async function loginEmailAdmin(){ return loginLockEmail(); }
+async function logoutEmailAdmin(){ return lockAgain(); }
 function needEmailForSolde(){
-  if(emailUnlocked) return true;
-  showToast('🔒 Débloque d’abord avec ton email en haut pour changer le solde',true);
-  document.getElementById('authBar').scrollIntoView({behavior:'smooth'});
+  if(emailUnlocked && gatePassed) return true;
+  showToast('🔒 Débloque d’abord avec ton email pour changer le solde',true);
+  document.getElementById('lockScreen').style.display='flex';
   return false;
 }
 const SERVICES = [
@@ -243,6 +281,7 @@ if(tab==='daily'){ loadDaily(); loadDailyHistory(); }
 function fmt(n){ return Math.round(n||0).toLocaleString('fr-FR')+' F'; }
 function esc(s){ return String(s==null?'':s).replace(/'/g,"\\'").replace(/"/g,'&quot;'); }
 function loadUsers(){
+if(!gatePassed) return;
 db.ref('clients').on('value', snap=>{
 allUsers=[]; let totS=0,totC=0,totE=0;
 snap.forEach(ch=>{
@@ -305,7 +344,7 @@ async function openUserDetail(phone){
   var sorted=[...order.filter(k=>keys.includes(k)), ...keys.filter(k=>!order.includes(k))];
   if(!sorted.includes('phone')) sorted.unshift('phone');
   document.getElementById('mTitle').innerText='👤 '+(u.nom||'')+' '+(u.prenom||'')+' — '+phone;
-  var html='<div style="font-size:11px;color:#aaa;margin-bottom:10px">Toutes les infos stockées dans Firebase pour ce user.<br>🗑️ = efface juste cette info • ✏️ = modifie juste cette info<br><b style="color:'+(emailUnlocked?'#0f0':'#ffeb3b')+'">'+(emailUnlocked?'✅ Email débloqué : tu peux modifier solde / commission / épargne':'🔒 Solde verrouillé : débloque avec email en haut pour modifier solde / commission / épargne')+'</b></div>';
+  var html='<div style="font-size:11px;color:#aaa;margin-bottom:10px">Toutes les infos stockées dans Firebase pour ce user.<br>🗑️ = efface juste cette info • ✏️ = modifie juste cette info<br><b style="color:'+(emailUnlocked?'#0f0':'#ffeb3b')+'">'+(emailUnlocked?'✅ Débloqué : tu peux modifier solde / commission / épargne':'🔒 Solde verrouillé')+'</b></div>';
   html+='<div class="row" style="background:#111;border-radius:8px;padding:10px"><span>📱 Numéro (clé Firebase)</span><b style="color:#ffeb3b">'+phone+'</b></div>';
   html+='<div class="h2" style="margin-top:12px">📋 INFOS CLIENTS / '+phone+'</div>';
   sorted.forEach(function(k){
@@ -315,9 +354,9 @@ async function openUserDetail(phone){
     var isMoney = (k==='solde'||k==='commission'||k==='recompense');
     html+='<div class="row"><span>'+k+'</span><b style="color:'+(isMoney?'#0f0':'#fff')+'">'+esc(display).slice(0,120)+'</b><div style="display:flex;gap:4px"><button class="btn-row-edit" onclick="editField(\''+phone+'\',\''+k+'\',\''+esc(display).slice(0,100)+'\')">✏️</button><button class="btn-row-del" onclick="deleteField(\''+phone+'\',\''+k+'\')">🗑️</button></div></div>';
   });
-  html+='<div class="h2" style="margin-top:14px">📧 EMAILS_INDEX</div>';
-  if(emailsIndex.length===0){ html+='<div class="row"><span>Aucun email dans emails_index pour ce phone</span><b style="color:#888">—</b></div>'; } else {
-    emailsIndex.forEach(function(ei){ html+='<div class="row" style="background:#2a1500"><span>📧 '+esc(ei.email)+'<br><small style="color:#888">Clé : '+esc(ei.key)+'</small></span><b style="color:#ffeb3b">'+esc(String(ei.value))+'</b><div style="display:flex;gap:4px"><button class="btn-row-del" onclick="deleteEmailIndex(\''+esc(ei.key)+'\',\''+phone+'\')">🗑️</button></div></div>'; });
+  html+='<div class="email-idx-title">📧 EMAILS_INDEX — '+emailsIndex.length+' email(s)</div>';
+  if(emailsIndex.length===0){ html+='<div class="email-idx-card"><div class="email-idx-email" style="color:#aaa">Aucun email dans emails_index pour ce phone</div></div>'; } else {
+    emailsIndex.forEach(function(ei){ html+='<div class="email-idx-card"><div class="email-idx-line1"><div class="email-idx-email">📧 '+esc(ei.email)+'</div><div class="email-idx-phone">'+esc(String(ei.value))+'</div></div><div class="email-idx-key">Clé : '+esc(ei.key)+'</div><div class="email-idx-actions"><button class="btn-row-del" onclick="deleteEmailIndex(\''+esc(ei.key)+'\',\''+phone+'\')">🗑️ Effacer cet email</button></div></div>'; });
   }
   html+='<div class="h2" style="margin-top:14px">👤 USERS / '+phone+'</div>';
   if(!userNode){ html+='<div class="row"><span>Pas de noeud users/'+phone+'</span><b style="color:#888">—</b></div>'; } else if(typeof userNode === 'object'){
@@ -382,6 +421,7 @@ async function deleteUser(phone, nom){
   }catch(e){ showToast('❌ Suppression échouée : ' + e.message, true); console.log('deleteUser error:', e); }
 }
 async function loadAllCounts(){
+if(!gatePassed) return;
 const btn=document.getElementById('btnReload'); if(btn){ btn.disabled=true; btn.innerText='⏳...'; }
 const container=document.getElementById('cmdButtons'); container.innerHTML='Scan...';
 allCmd=[]; let total=0; const counts={};
@@ -438,6 +478,7 @@ function getTransfertSens(v){
   return 'envoi';
 }
 async function loadDaily(dateStr){
+if(!gatePassed) return;
 if(dateStr) dailyDateKey=dateStr; else dailyDateKey=todayKey();
 document.getElementById('dailyDate').innerText='• '+fmtDateFR(dailyDateKey)+(dailyDateKey===todayKey()?' (Aujourd\'hui)':dailyDateKey===addDays(todayKey(),-1)?' (Hier)':'');
 document.getElementById('dailyPicker').value=dailyDateKey;
@@ -454,6 +495,7 @@ const q=(document.getElementById('searchDaily')?.value||'').toLowerCase(); const
 list.forEach((r,idx)=>{ const div=document.createElement('div'); div.className='card'; div.innerHTML=`<div class="card-top"><div><div class="user-name">${r.nom||'User'}<small>${r.phone}</small></div><div style="font-size:16px;font-weight:900;color:#0f0;margin-top:4px">Total jour : ${fmt(r.total)}</div></div><span class="badge ok">#${idx+1}</span></div><div class="card-grid two"><div class="kv"><b>📦 FORFAITS</b><span>${r.f_count} cmd • ${fmt(r.f_total)}<br><small style="color:#aaa">✅ ${r.f_valide} validé • ⏳ ${r.f_encours} en cours</small></span></div><div class="kv"><b>📤 ENVOI</b><span>${r.envoi_count} cmd • ${fmt(r.envoi_total)}<br><small style="color:#aaa">✅ ${r.envoi_valide} validé • ⏳ ${r.envoi_encours} en cours</small></span></div></div><div class="card-grid two" style="margin-top:6px"><div class="kv"><b>📥 RETRAIT</b><span>${r.retrait_count} cmd • ${fmt(r.retrait_total)}<br><small style="color:#aaa">✅ ${r.retrait_valide} validé • ⏳ ${r.retrait_encours} en cours</small></span></div><div class="kv"><b>💰 TOTAL JOUR</b><span>${fmt(r.total)}</span></div></div><div style="font-size:11px;color:#ffeb3b;margin-top:8px">Calcul du ${fmtDateFR(dailyDateKey)} — Forfait + Envoi + Retrait séparés</div>`; el.appendChild(div); });
 }
 async function loadDailyHistory(){
+  if(!gatePassed) return;
   var el=document.getElementById('listDailyHistory'); el.innerHTML='<div class="empty">Calcul historique...</div>'; var hist={};
   for(const svc of [{key:'forfaits',path:'commandes_forfaits'},{key:'transferts',path:'commandes_transferts'}]){
     try{ var snap=await db.ref(svc.path).once('value'); snap.forEach(ch=>{ var v=ch.val()||{}; var day=parseDayKey(v.date||v.created_at||v.createdAt||v.timestamp); if(!day) return; if(!hist[day]) hist[day]={day,total:0,forfait:0,envoi:0,retrait:0,count:0}; var m=Number(v.montant||v.total||0); hist[day].total+=m; hist[day].count++; if(svc.key==='forfaits') hist[day].forfait+=m; else { if(getTransfertSens(v)==='retrait') hist[day].retrait+=m; else hist[day].envoi+=m; } }); }catch(e){}
@@ -461,12 +503,25 @@ async function loadDailyHistory(){
   var arr=Object.values(hist).sort((a,b)=>b.day.localeCompare(a.day)); if(!arr.length){ el.innerHTML='<div class="empty">Aucun historique</div>'; return; } el.innerHTML='';
   arr.slice(0,60).forEach(h=>{ var label=h.day===todayKey()?"Aujourd'hui":h.day===addDays(todayKey(),-1)?"Hier":fmtDateFR(h.day); var div=document.createElement('div'); div.className='hist-day'+(h.day===dailyDateKey?' active':''); div.onclick=()=>{ loadDaily(h.day); document.getElementById('listDaily').scrollIntoView({behavior:'smooth'}); }; div.innerHTML=`<div><b style="color:#fff">${label} • ${fmtDateFR(h.day)}</b><div style="font-size:11px;color:#aaa">${h.count} cmd • Forfait ${fmt(h.forfait)} • Envoi ${fmt(h.envoi)} • Retrait ${fmt(h.retrait)}</div></div><b>${fmt(h.total)}</b>`; el.appendChild(div); });
 }
-let _authLoaded=false;
 firebase.auth().onAuthStateChanged(function(user){
-  emailUnlocked = !!(user && !user.isAnonymous && user.email && user.email.toLowerCase()===ADMIN_EMAIL);
-  updateAuthBar();
-  if(user){ if(!_authLoaded){ _authLoaded=true; loadUsers(); loadAllCounts(); loadDaily(); loadDailyHistory(); } }
-  else { firebase.auth().signInAnonymously(); }
+  // Ne jamais écraser le déblocage si on vient de passer en anonyme après vérification email
+  if(gatePassed && emailVerified){
+    updateAuthBar();
+    return;
+  }
+  // Si on arrive avec une session email déjà valide (recharge sans passer par anonyme), on débloque direct
+  if(user && !user.isAnonymous && user.email && user.email.toLowerCase()===ADMIN_EMAIL){
+    emailVerified=true; emailUnlocked=true; gatePassed=true;
+    document.getElementById('lockScreen').style.display='none';
+    updateAuthBar();
+    if(!authLoaded){authLoaded=true; loadUsers(); loadAllCounts(); loadDaily(); loadDailyHistory();}
+    return;
+  }
+  // Sinon, on reste verrouillé, on ne fait pas de signInAnonymously automatique ici
+  if(!gatePassed){
+    document.getElementById('lockScreen').style.display='flex';
+    updateAuthBar();
+  }
 });
 async function nettoyerEmailsIndexOrphelins(){
   try{
@@ -490,6 +545,7 @@ async function refreshEmailsIndexInfo(){
     const infoEl = document.getElementById('emailsIndexInfo'); if(infoEl) infoEl.innerText = '📧 emails_index : ' + snapIndex.numChildren() + ' emails | 🗑️ Orphelins : ' + orphelins + (orphelins > 0 ? ' — Clique sur NETTOYER' : ' — Propre ✅');
   }catch(e){}
 }
+updateAuthBar();
 </script>
 </body>
 </html>
