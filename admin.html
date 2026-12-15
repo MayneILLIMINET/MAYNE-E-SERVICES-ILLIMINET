@@ -545,6 +545,8 @@ async function refreshEmailsIndexInfo(){
     const infoEl = document.getElementById('emailsIndexInfo'); if(infoEl) infoEl.innerText = '📧 emails_index : ' + snapIndex.numChildren() + ' emails | 🗑️ Orphelins : ' + orphelins + (orphelins > 0 ? ' — Clique sur NETTOYER' : ' — Propre ✅');
   }catch(e){}
 }
+firebase.auth().onAuthStateChanged(function(user){ if(user){ loadUsers(); loadAllCounts(); loadDaily(); loadDailyHistory(); } else { firebase.auth().signInAnonymously(); } });
+
 updateAuthBar();
 </script>
 </body>
