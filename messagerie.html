@@ -375,7 +375,50 @@ else if(v.type==='audio'){ const init=v.senderNom?v.senderNom.substring(0,2).toU
 }
 function lancerAppel(cid){ const otherId=cid.split('_').find(id=>id!==currentUserId); database.ref('conversations/'+cid+'/messages').push({senderId:currentUserId,senderNom:document.getElementById('user-name').innerText,type:'call',statut:'Sans reponse',createdAt:Date.now(),vu:false}); pushJS(otherId,'Appel vocal - '+document.getElementById('user-name').innerText,'Appel vocal manque'); }
 function onInputChange(inp,cid){ jeTape(cid); const hasText=inp.value.trim().length>0; const mic=document.getElementById('btn-rec'); const send=document.getElementById('btn-send'); if(isRecording) return; if(mic) mic.style.display=hasText?'none':'flex'; if(send) send.style.display=hasText?'flex':'none'; }
-function envoyerDirect(cid){ const i=document.getElementById('msg-input'); const t=i.value.trim(); if(!t) return; const otherId=cid.split('_').find(id=>id!==currentUserId); database.ref('conversations/'+cid+'/messages').push({senderId:currentUserId,senderNom:document.getElementById('user-name').innerText,type:'text',vu:false,delivered:false,texte:t,replyTo:replyTo||null,createdAt:Date.now()}); pushJS(otherId,''+document.getElementById('user-name').innerText,t.substring(0,90)); notifySent(); i.value=''; clearReply(); onInputChange(i,cid); }
+// À mettre une seule fois en haut de ton script
+const sonEnvoi = new Audio('sounds/whatsapp-send.mp3');
+sonEnvoi.preload = 'auto';
+sonEnvoi.volume = 0.5;
+
+function envoyerDirect(cid){
+  const i = document.getElementById('msg-input');
+  const t = i.value.trim();
+  if(!t) return;
+
+  const nom = document.getElementById('user-name').innerText;
+  const otherId = cid.split('_').find(id => id !== currentUserId);
+  const reply = replyTo || null;
+
+  // 1. Réaction immédiate, comme WhatsApp
+  if(navigator.vibrate) navigator.vibrate(15);
+  sonEnvoi.currentTime = 0;
+  sonEnvoi.play().catch(()=>{});
+
+  // 2. On vide tout de suite, l'utilisateur sent que c'est parti
+  i.value = '';
+  clearReply();
+  onInputChange(i, cid);
+  i.focus();
+
+  // 3. Envoi Firebase après, sans bloquer l'écran
+  const msg = {
+    senderId: currentUserId,
+    senderNom: nom,
+    type: 'text',
+    vu: false,
+    delivered: false,
+    texte: t,
+    replyTo: reply,
+    createdAt: Date.now()
+  };
+
+  database.ref('conversations/'+cid+'/messages').push(msg)
+    .then(() => {
+      pushJS(otherId, nom, t.substring(0,90));
+      notifySent();
+    })
+    .catch(err => console.error('Envoi échoué', err));
+}
 function jeTape(cid){ database.ref('conversations/'+cid+'/typing/'+currentUserId).set(true); clearTimeout(window.typTO); window.typTO=setTimeout(()=>{ database.ref('conversations/'+cid+'/typing/'+currentUserId).set(false); },1500); }
 // ===== SWIPE + DOUBLE-CLIC =====
 function initSwipe(){
