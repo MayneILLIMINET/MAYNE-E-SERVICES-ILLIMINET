@@ -373,7 +373,76 @@ else if(v.type==='audio'){ const init=v.senderNom?v.senderNom.substring(0,2).toU
     if(selectionMode){ selectedMsgs.forEach(k=>{ document.querySelectorAll('.msg-row[data-key="'+k+'"]').forEach(r=>r.classList.add('selected')); }); updateSelectBar(); }
   });
 }
-function lancerAppel(cid){ const otherId=cid.split('_').find(id=>id!==currentUserId); database.ref('conversations/'+cid+'/messages').push({senderId:currentUserId,senderNom:document.getElementById('user-name').innerText,type:'call',statut:'Sans reponse',createdAt:Date.now(),vu:false}); pushJS(otherId,'Appel vocal - '+document.getElementById('user-name').innerText,'Appel vocal manque'); }
+function lancerAppel(cid){
+  const otherId = cid.split('_').find(id => id !== currentUserId);
+  const nom = document.getElementById('user-name').innerText;
+
+  const callRef = database.ref('calls').push({
+    cid: cid, from: currentUserId, fromNom: nom, to: otherId,
+    statut: 'sonne', createdAt: Date.now()
+  });
+
+  pushJS(otherId, 'Appel vocal - ' + nom, 'Appel vocal entrant');
+  afficherEcranAppelSortant(nom, callRef.key); // "Appel en cours..."
+
+  callRef.child('statut').on('value', snap => {
+    const s = snap.val();
+    if(s === 'accepte') demarrerAppelVocal(cid);
+    if(s === 'refuse'){ fermerEcranAppel(); afficherToast('Appel refusé'); }
+  });
+
+  setTimeout(() => {
+    callRef.once('value').then(snap => {
+      if(snap.val() && snap.val().statut === 'sonne'){
+        callRef.update({statut:'sans_reponse'});
+        fermerEcranAppel();
+        database.ref('conversations/'+cid+'/messages').push({
+          senderId: currentUserId, senderNom: nom, type:'call',
+          statut:'Sans reponse', createdAt: Date.now(), vu:false
+        });
+      }
+    });
+  }, 45000);
+}
+
+const sonnerie = new Audio('sounds/whatsapp-ringtone.mp3');
+sonnerie.loop = true;
+sonnerie.preload = 'auto';
+sonnerie.volume = 1;
+
+database.ref('calls').orderByChild('to').equalTo(currentUserId)
+  .on('child_added', snap => {
+    const appel = snap.val();
+    if(appel.statut !== 'sonne') return;
+    if(Date.now() - appel.createdAt > 45000) return;
+
+    // Musique + vibration dès que l'appel arrive dans la messagerie
+    sonnerie.currentTime = 0;
+    sonnerie.play().catch(()=>{});
+    if(navigator.vibrate) navigator.vibrate([500,300,500,300,500,300,500]);
+
+    afficherEcranAppelEntrant(appel, snap.key);
+
+    // Si l'appelant raccroche ou timeout, la musique coupe toute seule
+    snap.ref.child('statut').on('value', s => {
+      if(s.val() !== 'sonne') arreterSonnerie();
+    });
+  });
+
+function arreterSonnerie(){
+  sonnerie.pause();
+  sonnerie.currentTime = 0;
+  if(navigator.vibrate) navigator.vibrate(0);
+}
+
+function accepterAppel(callId){
+  arreterSonnerie(); // coupe dès qu'il répond
+  database.ref('calls/'+callId).update({statut:'accepte'});
+}
+function refuserAppel(callId){
+  arreterSonnerie();
+  database.ref('calls/'+callId).update({statut:'refuse'});
+}
 function onInputChange(inp,cid){ jeTape(cid); const hasText=inp.value.trim().length>0; const mic=document.getElementById('btn-rec'); const send=document.getElementById('btn-send'); if(isRecording) return; if(mic) mic.style.display=hasText?'none':'flex'; if(send) send.style.display=hasText?'flex':'none'; }
 // À mettre une seule fois en haut de ton script
 const sonEnvoi = new Audio('sounds/whatsapp-send.mp3');
