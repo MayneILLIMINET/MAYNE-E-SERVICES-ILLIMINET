@@ -23,6 +23,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet"><script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script><script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
 <style>
 
+
 :root{--green:#075E54;--green2:#25D366;--light:#25D366;--orange:#FF5000;--orange2:#D63E00;--bg:#000000;--bg2:#0A0A0A;--bg3:#1A1A1A;--input:#1A1A1A;--text:#FFFFFF;--text2:#AEBAC1;--bubble-me:#005C4B;--bubble-other:#1F2C34;--border:#222D34;--shadow:0 1px 3px rgba(0,0,0,.6);--wa-font:"Inter","Roboto","Segoe UI","Helvetica Neue",Helvetica,"Lucida Grande",Arial,-apple-system,BlinkMacSystemFont,sans-serif}
 [data-theme="dark"]{--bg:#111B21;--bg2:#202C33;--bg3:#2A3942;--chat-bg:#0B141A;--input:#2A3942;--text:#E9EDEF;--text2:#8696A0;--bubble-me:#005C4B;--bubble-other:#202C33;--border:#222D34}
 [data-theme="light"]{--bg:#F0F2F5;--bg2:#FFFFFF;--bg3:#F0F2F5;--chat-bg:#EFEAE2;--input:#FFFFFF;--text:#111B21;--text2:#667781;--bubble-me:#D9FDD3;--bubble-other:#FFFFFF;--border:#E9EDEF}
@@ -36,7 +37,9 @@ button{cursor:pointer}
 .my-av{width:40px;height:40px;border-radius:50%;background:var(--green2);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;overflow:hidden;cursor:pointer;flex-shrink:0}.my-av img{width:100%;height:100%;object-fit:cover;display:block}
 .topbar b{font-size:18px;font-weight:600;letter-spacing:-0.01em;line-height:1.25;color:var(--text)}.topbar small{display:block;font-size:13.5px;color:var(--text2);opacity:1;font-weight:400;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .top-actions{margin-left:auto;display:flex;align-items:center;gap:2px}.top-actions button{background:transparent;border:none;color:var(--text2);font-size:20px;cursor:pointer;padding:8px;border-radius:50%;width:40px;height:40px;display:flex;align-items:center;justify-content:center;transition:background .15s}.top-actions button:active{background:var(--bg3)}.top-actions .invite{background:var(--green2);color:#111B21;font-size:13px;font-weight:700;padding:8px 16px;border-radius:999px;width:auto;height:auto}
-#messages{flex:1;overflow-y:auto;font-size:16.5px;line-height:1.45;background-color:var(--chat-bg,#0B141A);background-image:url("data:image/svg+xml,[STRIPPED]
+#messages{flex:1;overflow-y:auto;font-size:16.5px;line-height:1.45;background-color:var(--chat-bg,#0B141A);background-image:radial-gradient(rgba(255,255,255,.045) 1px,transparent 1.6px);background-size:22px 22px}
+
+
 
 
 .tabs{display:flex;background:var(--bg2);border-bottom:1px solid var(--border)}.tab{flex:1;background:none;border:none;padding:13px 6px;font-size:15.5px;font-weight:700;letter-spacing:-0.01em;color:var(--text2);cursor:pointer;border-bottom:3px solid transparent}.tab.active{color:var(--green2);border-bottom-color:var(--green2)}
