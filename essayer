@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Mayne - Détail Épargne</title>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui,-apple-system,Arial}
+:root{--bg:#0f0f0f;--card:#1a1a1a;--card2:#222;--text:#fff;--muted:#aaa;--border:#2a2a2a;--nav:#000}
+body.light-mode{--bg:#f2f2f2;--card:#fff;--card2:#f8f8f8;--text:#111;--muted:#666;--border:#ddd;--nav:#fff}
+body{background:var(--bg);display:flex;justify-content:center;color:var(--text)}
+.app{max-width:480px;width:100%;min-height:100vh;background:var(--bg);padding:12px 12px 100px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:6px 2px 14px}
+.back{width:36px;height:36px;background:var(--card);border:1px solid var(--border);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-weight:900;font-size:18px}
+.card{background:linear-gradient(135deg,#ff5000,#ff8c00);border-radius:22px;padding:20px;color:#fff;box-shadow:0 8px 24px rgba(255,80,0,.25)}
+.mont{font-size:38px;font-weight:900;text-align:center;margin:6px 0;letter-spacing:-.5px}
+.card-meta{display:flex;justify-content:space-between;margin-top:14px;border-top:1px solid rgba(255,255,255,.25);padding-top:12px}
+.card-meta div{text-align:center;flex:1}
+.card-meta b{font-size:20px}
+.card-meta small{opacity:.9;font-size:11px}
+.subcard{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.white{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px}
+.white small{color:var(--muted);font-size:11px}
+.white b{font-size:14px}
+.btns{display:flex;gap:10px;padding:14px 0}
+.btn{flex:1;border:none;border-radius:999px;padding:14px;font-weight:900;cursor:pointer;font-size:14px}
+.btnW{background:#fff;color:#E65100}
+.btnG{background:#1B8A2A;color:#fff}
+.btnPdf{width:100%;border:0;border-radius:14px;padding:14px;background:#263b63;color:#fff;font-size:14px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:9px;margin:2px 0 12px}
+.btnPdf:disabled{opacity:.55;cursor:wait}
+.timer{border-radius:16px;padding:14px;display:flex;gap:12px;align-items:center;color:#fff;margin-bottom:6px}
+.timer.ok{background:#1B8A2A}
+.timer.late{background:#c0392b}
+.cal-card{background:var(--card);border:1px solid var(--border);border-radius:22px;padding:16px;margin-top:6px;box-shadow:0 4px 16px rgba(0,0,0,.25)}
+.cal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.cal-head button{background:var(--card2);border:1px solid var(--border);color:var(--text);width:38px;height:38px;border-radius:50%;cursor:pointer;font-size:20px;font-weight:900}
+.cal-head button:disabled{opacity:.25}
+.cal-title{text-align:center}
+.cal-title b{font-size:17px}
+.cal-title span{display:block;font-size:11px;color:var(--muted);margin-top:3px}
+.cal-progress{height:6px;background:var(--border);border-radius:999px;overflow:hidden;margin-bottom:12px}
+.cal-progress-fill{height:100%;background:linear-gradient(90deg,#ff5000,#ff8c00);border-radius:999px}
+.cal-legend{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.legend{font-size:10px;font-weight:800;padding:5px 9px;border-radius:999px}
+.legend-paye{background:#E8F5E9;color:#1B8A2A}
+.legend-venir{background:#FFF3E0;color:#E65100}
+.legend-today{border:2px solid #ff5000;color:var(--text)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}
+.cal-day{aspect-ratio:1;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;font-weight:800;background:var(--card2);border:1px solid var(--border);cursor:pointer;line-height:1.1}
+.cal-day.paye{background:#1B8A2A;color:#fff;border-color:#1B8A2A}
+.cal-day.venir{background:#ff5000;color:#fff;border-color:#ff5000}
+.cal-day.today{box-shadow:0 0 0 2px #ff5000}
+.cal-day small{font-size:7px;font-weight:900;letter-spacing:.3px;margin-top:1px}
+.cal-day.empty{visibility:hidden}
+.cal-info{margin-top:12px;background:var(--card2);border-radius:14px;padding:12px;font-size:12px;line-height:1.6}
+.cal-info b{color:#ff5000}
+.hist-wrap{margin-top:6px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:12px}
+.hist-item{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border);font-size:13px;gap:10px}
+.hist-item:last-child{border:none}
+.badge{padding:4px 8px;border-radius:999px;font-size:10px;font-weight:900;display:inline-block}
+.badge-depot{background:#E8F5E9;color:#1B8A2A}
+.badge-retrait{background:#FFE9E9;color:#c0392b}
+.totaux{display:flex;gap:8px;margin-bottom:10px}
+.totaux div{flex:1;padding:10px;border-radius:12px;text-align:center}
+.totaux .dep{background:#E8F5E9;color:#111}
+.totaux .ret{background:#FFE9E9;color:#111}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.modal.show{display:flex}
+.sheet{background:var(--card);color:var(--text);width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:18px;max-height:92vh;overflow:auto}
+.input{width:100%;padding:13px;border:1px solid var(--border);border-radius:12px;margin:6px 0;background:var(--bg);color:var(--text)}
+.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:var(--nav);border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(5,1fr);padding:8px 4px calc(8px + env(safe-area-inset-bottom));z-index:100}
+.nav-item{background:none;border:none;color:var(--muted);cursor:pointer;text-align:center;font-size:9px;font-weight:800;padding:4px 2px}
+.nav-item.active{color:#ff5000}
+.nav-item .ico{font-size:20px;display:block}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="back" onclick="location.href='epargne.html'">‹</div>
+      <b id="nomTop" style="font-size:16px">Mayne</b>
+    </div>
+    <div style="font-size:20px">⚙️</div>
+  </div>
+
+  <div class="card">
+    <div style="text-align:center;font-size:13px;opacity:.95">Montant collecté <span onclick="toggle()" style="cursor:pointer">👁️</span></div>
+    <div class="mont" id="collecte">0 XOF</div>
+    <div class="card-meta">
+      <div>Jours restants<br><b id="jours">0</b><br><small id="statutJour"></small></div>
+      <div style="width:1px;background:rgba(255,255,255,.25)"></div>
+      <div>Échéance<br><b id="dateFin">-</b></div>
+    </div>
+  </div>
+
+  <div class="btns">
+    <button class="btn btnW" onclick="openRet()">↓ Retirer</button>
+    <button class="btn btnG" onclick="openDep()">↑ Dépôt</button>
+  </div>
+
+  <button class="btnPdf" id="btnPdf" onclick="exporterPDF()">📄 Télécharger le relevé PDF</button>
+
+  <div class="subcard">
+    <div class="white"><small>Fréquence</small><br><b id="freq">Par mois</b></div>
+    <div class="white"><small>Contribution</small><br><b id="contrib">2000 XOF</b></div>
+  </div>
+
+  <div class="timer ok" id="timerBox" style="margin-top:12px">
+    <div>⏳</div>
+    <div><b id="timerTitle">Prochain dépôt dans :</b><br><span id="countdown"></span></div>
+  </div>
+
+  <h3 style="padding:14px 2px 8px;display:flex;justify-content:space-between;align-items:center">
+    Tours — 31 jours
+    <span id="tourSummary" style="font-size:11px;background:var(--card);padding:4px 10px;border-radius:999px;border:1px solid var(--border)">—</span>
+  </h3>
+  <div class="cal-card">
+    <div class="cal-head">
+      <button id="btnPrev" onclick="changeCycle(-1)">‹</button>
+      <div class="cal-title"><b id="calCycle">Cycle 1</b><span id="calSous">Cycle 1 / 1 • Total 1 cycle</span></div>
+      <button id="btnNext" onclick="changeCycle(1)">›</button>
+    </div>
+    <div class="cal-progress"><div class="cal-progress-fill" id="calProgress" style="width:0%"></div></div>
+    <div class="cal-legend">
+      <span class="legend legend-paye">✓ Payé</span>
+      <span class="legend legend-venir">● À venir</span>
+      <span class="legend legend-today">◯ Aujourd'hui</span>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+    <div class="cal-info" id="calInfo">Touche un jour pour voir le tour.</div>
+  </div>
+
+  <h3 style="padding:14px 2px 8px;display:flex;justify-content:space-between">
+    Historique
+    <span id="histTotal" style="font-size:12px;background:var(--card);padding:4px 8px;border-radius:999px;border:1px solid var(--border)">0 ops</span>
+  </h3>
+  <div class="hist-wrap" id="histWrap"><div style="text-align:center;padding:20px;color:var(--muted)">Aucun historique</div></div>
+</div>
+
+<div class="bottom-nav">
+  <button class="nav-item" onclick="location.href='index.html'"><span class="ico">🏠</span>Accueil</button>
+  <button class="nav-item" onclick="location.href='live.html'"><span class="ico">⚽</span>Score Live</button>
+  <button class="nav-item" onclick="location.href='messagerie.html'"><span class="ico">💬</span>Messagerie</button>
+  <button class="nav-item" onclick="location.href='compte.html'"><span class="ico">👤</span>Profil</button>
+  <button class="nav-item" onclick="location.href='index.html'"><span class="ico">❓</span>Aide</button>
+</div>
+
+<div class="modal" id="mAlert"><div class="sheet" style="text-align:center"><p id="alertTxt"></p><button class="input" style="background:#ff5000;color:#fff;border-radius:999px" onclick="closeM()">OK</button></div></div>
+<div class="modal" id="mConfirm"><div class="sheet" style="text-align:center"><p id="confirmTxt"></p><div style="display:flex;gap:10px"><button class="input" style="background:var(--card2);flex:1;border-radius:999px" onclick="closeM()">Annuler</button><button class="input" style="background:#1B8A2A;color:#fff;flex:1;border-radius:999px" id="confirmOk">Continuer</button></div></div></div>
+<div class="modal" id="mDep"><div class="sheet"><h3>Dépôt</h3><input id="dMont" type="number" min="1" class="input" placeholder="Montant"><button class="input" style="background:#1B8A2A;color:#fff;border-radius:999px" onclick="deposer()">Confirmer</button><button class="input" style="background:var(--card2);border-radius:999px" onclick="closeM()">Annuler</button></div></div>
+<div class="modal" id="mRet"><div class="sheet"><h3>Retrait</h3><input id="rMont" type="number" min="1" class="input" placeholder="Montant"><p id="penal" style="font-size:12px;color:#e74c3c;display:none">Bloquée : 5% pénalité</p><button class="input" style="background:#c0392b;color:#fff;border-radius:999px" onclick="retirer()">Retirer</button><button class="input" style="background:var(--card2);border-radius:999px" onclick="closeM()">Annuler</button></div></div>
+
+<script>
+const cfg = {
+  apiKey: "AIzaSyDR0zDiGxisp4G-CDjltu8VFmxMMFjXI9E",
+  authDomain: "mayneilliminetdb.firebaseapp.com",
+  databaseURL: "https://mayneilliminetdb-default-rtdb.firebaseio.com",
+  projectId: "mayneilliminetdb"
+};
+if (!firebase.apps.length) firebase.initializeApp(cfg);
+const db = firebase.database();
+const ADMIN_UID = "0158612131";
+const ONESIGNAL_WEBHOOK = "https://script.google.com/macros/s/AKfycbzoM5bqwSZm83RtFHaJK58ByQCqByYc2hCk58GA-97h0FTsC4cqca12cj38w0tf7jxv/exec";
+
+async function pushJS(destId, titre, message) {
+  if (!destId) return;
+  try {
+    await fetch(ONESIGNAL_WEBHOOK, {
+      method: "POST", mode: "no-cors",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({destId, titre, message})
+    });
+  } catch(e) {}
+}
+function pushNotif(titre, msg) {
+  const dateStr = new Date().toLocaleString("fr-FR");
+  pushJS(uid, titre, msg);
+  pushJS(ADMIN_UID, titre, msg + " - Client:" + uid);
+  db.ref("notifications/" + uid).push({titre, message:msg, date:dateStr});
+  db.ref("notifications/" + ADMIN_UID).push({titre, message:msg + " - " + uid, date:dateStr});
+}
+
+let uid, eid, data, vis = true, timer = null, targetTime = null;
+let cycleActuel = 0, cycles = [];
+let historiqueActuel = [];
+
+function getIntervalSec(f) {
+  const x = (f || "").toLowerCase();
+  if (x.includes("jour")) return 86400;
+  if (x.includes("semaine")) return 604800;
+  return 2592000;
+}
+function getIntervalDays(f) {
+  const x = (f || "").toLowerCase();
+  if (x.includes("jour")) return 1;
+  if (x.includes("semaine")) return 7;
+  return 30;
+}
+function getCollecte() { return Number(data?.montantCollecte ?? data?.montant ?? 0); }
+function formatXof(n) { return Number(n || 0).toLocaleString("fr-FR") + " XOF"; }
+
+function init() {
+  const u = JSON.parse(localStorage.getItem("mayne_current_user") || "null");
+  if (!u) { location.href = "index.html"; return; }
+  uid = (u.phone || "").replace(/[^0-9]/g, "");
+  eid = new URLSearchParams(location.search).get("id");
+  if (!eid) { showAlert("Identifiant de l'épargne introuvable."); return; }
+
+  db.ref("epargne/" + uid + "/" + eid).on("value", s => {
+    if (!s.exists()) return;
+    data = s.val();
+    document.getElementById("nomTop").textContent = data.nom || "Mayne";
+    document.getElementById("collecte").textContent = vis ? formatXof(getCollecte()) : "••••••";
+    document.getElementById("freq").textContent = data.frequence || "Par mois";
+    document.getElementById("contrib").textContent = formatXof(+data.montant || 2000);
+    document.getElementById("dateFin").textContent = data.echeance || "-";
+    const jr = Math.round(data.joursRestants ?? 0);
+    document.getElementById("jours").textContent = Math.abs(jr);
+    document.getElementById("statutJour").textContent = jr < 0 ? "En retard" : jr === 0 ? "Aujourd'hui" : "Restants";
+    document.getElementById("penal").style.display = data.bloque ? "block" : "none";
+    buildCycles();
+    const interval = getIntervalSec(data.frequence);
+    targetTime = data.prochainDepot ? new Date(data.prochainDepot) : new Date(Date.now() + interval * 1000);
+    startCountdown();
+  });
+
+  db.ref("epargne/" + uid + "/" + eid + "/historique").orderByChild("timestamp").on("value", snap => {
+    const arr = [];
+    snap.forEach(c => arr.push({id:c.key, ...c.val()}));
+    arr.sort((a,b) => Number(b.timestamp || 0) - Number(a.timestamp || 0));
+    historiqueActuel = arr;
+    renderHist(arr);
+  });
+}
+
+/* 1 CYCLE = 31 JOURS */
+function buildCycles() {
+  const contrib = +data.montant || 2000;
+  const obj = +data.objectif || contrib * 5;
+  const nbTours = Math.max(1, Math.ceil(obj / contrib));
+  const payes = Math.floor(getCollecte() / contrib);
+  const intervalDays = getIntervalDays(data.frequence);
+  const totalCycles = Math.max(1, Math.ceil(nbTours / 31));
+  cycles = [];
+
+  for (let c = 0; c < totalCycles; c++) {
+    const debut = c * 31 + 1;
+    const fin = Math.min((c + 1) * 31, nbTours);
+    const jours = [];
+    for (let tourNum = debut; tourNum <= fin; tourNum++) {
+      jours.push({jour:tourNum - c * 31, tourNum, paye:tourNum <= payes, contrib, intervalDays});
+    }
+    cycles.push({cycle:c + 1, debut, fin, jours, totalCycles});
+  }
+
+  let idx = 0;
+  const prochainTour = payes + 1;
+  if (prochainTour <= nbTours) idx = Math.floor((prochainTour - 1) / 31);
+  if (window._cycleInitDone) {
+    idx = cycleActuel;
+    if (idx >= cycles.length) idx = cycles.length - 1;
+    if (idx < 0) idx = 0;
+  }
+  cycleActuel = idx;
+  window._cycleInitDone = true;
+  document.getElementById("tourSummary").textContent = payes + " / " + nbTours + " payés • " + totalCycles + " cycle(s)";
+  renderCycle();
+}
+function renderCycle() {
+  const cyc = cycles[cycleActuel];
+  if (!cyc) return;
+  const totalCycles = cycles.length;
+  document.getElementById("calCycle").textContent = "Cycle " + (cycleActuel + 1);
+  document.getElementById("calSous").textContent = "Cycle " + (cycleActuel + 1) + " / " + totalCycles + " • Total " + totalCycles + " cycle(s) • " + cyc.jours.length + " jour(s) ce cycle";
+  document.getElementById("btnPrev").disabled = cycleActuel === 0;
+  document.getElementById("btnNext").disabled = cycleActuel === totalCycles - 1;
+  const contrib = +data.montant || 2000;
+  const obj = +data.objectif || contrib * 5;
+  const nbTours = Math.max(1, Math.ceil(obj / contrib));
+  const payes = Math.floor(getCollecte() / contrib);
+  document.getElementById("calProgress").style.width = Math.min(100, Math.round(payes / nbTours * 100)) + "%";
+
+  let h = "";
+  for (let j = 1; j <= 31; j++) {
+    const tour = cyc.jours.find(t => t.jour === j);
+    if (!tour) { h += '<div class="cal-day empty"></div>'; continue; }
+    let cls = "cal-day " + (tour.paye ? "paye" : "venir");
+    const jourActuel = (payes % 31) + 1;
+    if (cycleActuel === Math.floor(payes / 31) && j === jourActuel) cls += " today";
+    h += '<div class="' + cls + '" onclick="selectJour(' + j + ')"><span>' + j + '</span><small>' + (tour.paye ? "✓ PAYÉ" : "TOUR " + tour.tourNum) + '</small></div>';
+  }
+  document.getElementById("calGrid").innerHTML = h;
+  const prochain = cyc.jours.find(t => !t.paye) || cyc.jours[0];
+  if (prochain) showTourInfo(prochain, cyc);
+}
+function selectJour(jour) {
+  const cyc = cycles[cycleActuel];
+  const tour = cyc.jours.find(t => t.jour === jour);
+  if (!tour) {
+    document.getElementById("calInfo").innerHTML = "📅 <b>Jour " + jour + "</b> — Aucun tour ce jour-là.";
+    return;
+  }
+  showTourInfo(tour, cyc);
+}
+function showTourInfo(t, cyc) {
+  document.getElementById("calInfo").innerHTML =
+    (t.paye ? "✅ <b>Tour " + t.tourNum + " — Payé</b>" : "🟠 <b>Tour " + t.tourNum + " — À venir</b>") +
+    " • Jour <b>" + t.jour + " / 31</b> • Cycle <b>" + cyc.cycle + " / " + cyc.totalCycles +
+    "</b> • <b>" + t.contrib.toLocaleString("fr-FR") + " XOF</b> • " + (data.frequence || "");
+}
+function changeCycle(delta) {
+  let n = cycleActuel + delta;
+  if (n < 0) n = 0;
+  if (n >= cycles.length) n = cycles.length - 1;
+  cycleActuel = n;
+  renderCycle();
+}
+
+/* Historique : montant débité affiché distinctement du montant reçu après pénalité. */
+function renderHist(list) {
+  document.getElementById("histTotal").textContent = list.length + " ops";
+  const wrap = document.getElementById("histWrap");
+  if (!list.length) {
+    wrap.innerHTML = '<div style="text-align:center;padding:20px;color:var(--muted)">Aucun historique</div>';
+    return;
+  }
+
+  let totalDepot = 0, totalRetrait = 0, h = "";
+  list.forEach(it => {
+    const type = String(it.type || "").toLowerCase();
+    const isDepot = type === "depot";
+    const montant = Number(it.montant ?? it.montantRetire ?? it.montantDepot ?? it.montantFinal ?? 0);
+    const montantFinal = Number(it.montantFinal ?? montant);
+    const penalite = Number(it.penalite || 0);
+    if (isDepot) totalDepot += montant;
+    else totalRetrait += montant;
+
+    h += `
+      <div class="hist-item">
+        <div>
+          <span class="badge ${isDepot ? "badge-depot" : "badge-retrait"}">${isDepot ? "DÉPÔT" : "RETRAIT"}</span>
+          <br><small style="color:var(--muted)">${escapeHtml(it.date_fr || "")}</small>
+          ${penalite > 0 ? `<br><small style="color:#e74c3c">Pénalité : ${penalite.toLocaleString("fr-FR")} XOF</small>` : ""}
+        </div>
+        <div style="text-align:right;min-width:130px">
+          <b style="color:${isDepot ? "#1B8A2A" : "#c0392b"}">${isDepot ? "+" : "−"}${montant.toLocaleString("fr-FR")} XOF</b>
+          <br><small>${isDepot ? "Versé" : "Retiré"} : ${montant.toLocaleString("fr-FR")} XOF</small>
+          ${!isDepot ? `<br><small>Reçu : ${montantFinal.toLocaleString("fr-FR")} XOF</small>` : ""}
+          <br><small style="color:var(--muted)">Collecte après : ${Number(it.collecteApres || 0).toLocaleString("fr-FR")} XOF</small>
+        </div>
+      </div>`;
+  });
+
+  wrap.innerHTML = `
+    <div class="totaux">
+      <div class="dep"><small>Total dépôts</small><br><b style="color:#1B8A2A">+${totalDepot.toLocaleString("fr-FR")} XOF</b></div>
+      <div class="ret"><small>Total retraits</small><br><b style="color:#c0392b">−${totalRetrait.toLocaleString("fr-FR")} XOF</b></div>
+    </div>${h}`;
+}
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+}
+
+/* Génération du relevé PDF à partir des données Firebase chargées. */
+function exporterPDF() {
+  if (!data) return showAlert("Les données de cette épargne ne sont pas encore chargées.");
+  if (!window.jspdf || !window.jspdf.jsPDF) {
+    return showAlert("Le module PDF n'a pas pu être chargé. Vérifie ta connexion Internet puis réessaie.");
+  }
+
+  const btn = document.getElementById("btnPdf");
+  btn.disabled = true;
+  btn.textContent = "Préparation du relevé...";
+  try {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({orientation:"portrait", unit:"mm", format:"a4"});
+    const pageW = doc.internal.pageSize.getWidth();
+    const collecte = getCollecte();
+    const depots = historiqueActuel.filter(x => String(x.type || "").toLowerCase() === "depot");
+    const retraits = historiqueActuel.filter(x => String(x.type || "").toLowerCase() !== "depot");
+    const totalDepot = depots.reduce((s,x) => s + Number(x.montant ?? x.montantDepot ?? 0), 0);
+    const totalRetrait = retraits.reduce((s,x) => s + Number(x.montant ?? x.montantRetire ?? x.montantFinal ?? 0), 0);
+    const totalPenalites = retraits.reduce((s,x) => s + Number(x.penalite || 0), 0);
+    const dateEdition = new Date().toLocaleString("fr-FR");
+    const nom = String(data.nom || "Épargne Mayne");
+
+    doc.setFillColor(255,80,0);
+    doc.rect(0,0,pageW,39,"F");
+    doc.setTextColor(255,255,255);
+    doc.setFont("helvetica","bold");
+    doc.setFontSize(21);
+    doc.text("MAYNE",14,17);
+    doc.setFontSize(11);
+    doc.setFont("helvetica","normal");
+    doc.text("RELEVE D'EPARGNE",14,26);
+    doc.setFontSize(8);
+    doc.text("Document genere le " + dateEdition, pageW-14,26,{align:"right"});
+
+    doc.setTextColor(35,35,35);
+    doc.setFont("helvetica","bold");
+    doc.setFontSize(15);
+    doc.text(nom,14,52);
+    doc.setFont("helvetica","normal");
+    doc.setFontSize(9);
+    doc.text("Frequence : " + (data.frequence || "Par mois"),14,60);
+    doc.text("Contribution prevue : " + Number(data.montant || 2000).toLocaleString("fr-FR") + " XOF",14,66);
+    doc.text("Echeance : " + (data.echeance || "Non renseignee"),14,72);
+
+    doc.setFillColor(247,247,247);
+    doc.roundedRect(14,80,pageW-28,25,3,3,"F");
+    doc.setFont("helvetica","normal");
+    doc.setFontSize(8);
+    doc.setTextColor(100,100,100);
+    doc.text("COLLECTE ACTUELLE",19,89);
+    doc.setFont("helvetica","bold");
+    doc.setFontSize(16);
+    doc.setTextColor(230,81,0);
+    doc.text(collecte.toLocaleString("fr-FR") + " XOF",19,99);
+
+    doc.setFont("helvetica","normal");
+    doc.setFontSize(8);
+    doc.setTextColor(100,100,100);
+    doc.text("TOTAL DEPOTS",pageW/2+2,89);
+    doc.text("TOTAL RETRAITS",pageW-51,89);
+    doc.setFont("helvetica","bold");
+    doc.setFontSize(10);
+    doc.setTextColor(27,138,42);
+    doc.text(totalDepot.toLocaleString("fr-FR") + " XOF",pageW/2+2,99);
+    doc.setTextColor(192,57,43);
+    doc.text(totalRetrait.toLocaleString("fr-FR") + " XOF",pageW-51,99);
+
+    doc.setTextColor(45,45,45);
+    doc.setFont("helvetica","bold");
+    doc.setFontSize(11);
+    doc.text("DETAIL DES OPERATIONS",14,117);
+
+    const rows = historiqueActuel.map(it => {
+      const isDepot = String(it.type || "").toLowerCase() === "depot";
+      const montant = Number(it.montant ?? it.montantRetire ?? it.montantDepot ?? it.montantFinal ?? 0);
+      const final = Number(it.montantFinal ?? montant);
+      return [
+        it.date_fr || (it.date_iso ? new Date(it.date_iso).toLocaleString("fr-FR") : "-"),
+        isDepot ? "DEPOT" : "RETRAIT",
+        (isDepot ? "+" : "-") + montant.toLocaleString("fr-FR") + " XOF",
+        isDepot ? "-" : final.toLocaleString("fr-FR") + " XOF",
+        Number(it.penalite || 0).toLocaleString("fr-FR") + " XOF",
+        Number(it.collecteApres || 0).toLocaleString("fr-FR") + " XOF"
+      ];
+    });
+
+    if (doc.autoTable) {
+      doc.autoTable({
+        startY:122,
+        head:[["Date","Operation","Montant","Recu","Penalite","Solde apres"]],
+        body: rows.length ? rows : [["-","Aucune operation","-","-","-","-"]],
+        theme:"striped",
+        styles:{font:"helvetica",fontSize:7,cellPadding:2.2,textColor:[45,45,45]},
+        headStyles:{fillColor:[38,59,99],textColor:[255,255,255],fontStyle:"bold"},
+        alternateRowStyles:{fillColor:[247,248,250]},
+        margin:{left:14,right:14}
+      });
+    } else {
+      doc.setFontSize(9);
+      doc.text("Aucune operation enregistree.",14,128);
+    }
+
+    let y = (doc.lastAutoTable && doc.lastAutoTable.finalY ? doc.lastAutoTable.finalY : 132) + 10;
+    if (y > 265) { doc.addPage(); y = 22; }
+    doc.setFont("helvetica","bold");
+    doc.setFontSize(9);
+    doc.setTextColor(45,45,45);
+    doc.text("Total des penalites : " + totalPenalites.toLocaleString("fr-FR") + " XOF",14,y);
+    doc.setFont("helvetica","normal");
+    doc.setFontSize(7);
+    doc.setTextColor(120,120,120);
+    doc.text("Releve genere automatiquement par Mayne. Les informations refletent les operations presentes dans l'historique de cette epargne.",14,y+8,{maxWidth:pageW-28});
+    doc.text("Mayne • " + new Date().toLocaleDateString("fr-FR"),14,287);
+
+    const safeName = nom.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-zA-Z0-9_-]+/g,"_").slice(0,40) || "epargne";
+    doc.save("Mayne_Releve_" + safeName + "_" + new Date().toISOString().slice(0,10) + ".pdf");
+  } catch (err) {
+    console.error("Erreur export PDF:", err);
+    showAlert("Impossible de générer le PDF. Réessaie après avoir vérifié ta connexion.");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "📄 Télécharger le relevé PDF";
+  }
+}
+
+function startCountdown() {
+  clearInterval(timer);
+  timer = setInterval(() => {
+    if (!targetTime) return;
+    const diff = targetTime - new Date();
+    const box = document.getElementById("timerBox");
+    const title = document.getElementById("timerTitle");
+    const cd = document.getElementById("countdown");
+    if (diff <= 0) {
+      box.className = "timer late";
+      title.textContent = "⚠️ Dépôt en retard depuis :";
+      const abs = Math.abs(diff);
+      const j = Math.floor(abs / 86400000);
+      const h = Math.floor((abs % 86400000) / 3600000);
+      cd.textContent = j + "j " + h + "h de retard";
+    } else {
+      box.className = "timer ok";
+      title.textContent = "Prochain dépôt dans :";
+      const j = Math.floor(diff / 86400000);
+      const h = Math.floor((diff % 86400000) / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      cd.textContent = j + "j " + h + "h " + m + "m";
+    }
+  },1000);
+}
+function toggle() {
+  vis = !vis;
+  document.getElementById("collecte").textContent = vis ? formatXof(getCollecte()) : "••••••";
+}
+function openDep() { document.getElementById("mDep").classList.add("show"); }
+function openRet() { document.getElementById("mRet").classList.add("show"); }
+function closeM() { document.querySelectorAll(".modal").forEach(m => m.classList.remove("show")); }
+function showAlert(t) {
+  closeM();
+  document.getElementById("alertTxt").textContent = t;
+  document.getElementById("mAlert").classList.add("show");
+}
+function showConfirm(t, cb) {
+  closeM();
+  document.getElementById("confirmTxt").textContent = t;
+  document.getElementById("mConfirm").classList.add("show");
+  document.getElementById("confirmOk").onclick = () => { closeM(); cb(); };
+}
+
+function deposer() {
+  const mt = Number(document.getElementById("dMont").value);
+  if (!Number.isFinite(mt) || mt <= 0) return showAlert("Saisis un montant valide.");
+  const contrib = +data.montant || 1000;
+  const interval = getIntervalSec(data.frequence);
+  const collecteAvant = getCollecte();
+  const newCollecte = collecteAvant + mt;
+  const newJours = Math.max(0,(data.joursRestants ?? 0) - (mt / contrib) * (interval / 86400));
+  const newProchain = new Date(Date.now() + interval * 1000).toISOString();
+  const now = new Date();
+  const date_fr = now.toLocaleString("fr-FR");
+
+  db.ref("epargne/" + uid + "/" + eid).update({
+    montantCollecte:newCollecte,
+    joursRestants:Math.round(newJours),
+    prochainDepot:newProchain
+  })
+  .then(() => db.ref("clients/" + uid).once("value"))
+  .then(s => db.ref("clients/" + uid).update({solde_epargne:(+(s.val() || {}).solde_epargne || 0) + mt}))
+  .then(() => db.ref("epargne/" + uid + "/" + eid + "/historique").push({
+    type:"depot", montant:mt, montantDepot:mt, montantFinal:mt, penalite:0,
+    collecteAvant, collecteApres:newCollecte, timestamp:now.getTime(),
+    date_iso:now.toISOString(), date_fr, frequence:data.frequence
+  }))
+  .then(() => {
+    pushNotif("Dépôt épargne","Dépôt " + mt + " XOF sur " + data.nom + " - " + data.frequence);
+    document.getElementById("dMont").value = "";
+    closeM();
+  })
+  .catch(err => {
+    console.error(err);
+    showAlert("Le dépôt n'a pas pu être enregistré. Vérifie ta connexion et réessaie.");
+  });
+}
+
+function retirer() {
+  const mt = Number(document.getElementById("rMont").value);
+  if (!Number.isFinite(mt) || mt <= 0) return showAlert("Saisis un montant valide.");
+  if (mt > getCollecte()) return showAlert("Solde d'épargne insuffisant.");
+  let penalty = 0, finalMt = mt;
+
+  if (data.bloque) {
+    const p = String(data.echeance || "").split("/");
+    const fin = p.length === 3 ? new Date(p[2] + "-" + p[1] + "-" + p[0]) : null;
+    if (fin && !Number.isNaN(fin.getTime()) && fin > new Date()) {
+      penalty = Math.round(mt * 0.05);
+      finalMt = mt - penalty;
+      return showConfirm("Épargne bloquée : pénalité de 5 % = " + penalty.toLocaleString("fr-FR") + " XOF. Tu recevras " + finalMt.toLocaleString("fr-FR") + " XOF.", () => doRetrait(mt,finalMt,penalty));
+    }
+  }
+  doRetrait(mt,finalMt,penalty);
+}
+
+function doRetrait(mt, finalMt, penalty) {
+  const contrib = +data.montant || 1000;
+  const interval = getIntervalSec(data.frequence);
+  const collecteAvant = getCollecte();
+  const newCollecte = Math.max(0,collecteAvant - mt);
+  const newJours = (data.joursRestants ?? 0) + (mt / contrib) * (interval / 86400);
+  const now = new Date();
+  const date_fr = now.toLocaleString("fr-FR");
+
+  db.ref("epargne/" + uid + "/" + eid).update({
+    montantCollecte:newCollecte,
+    joursRestants:Math.round(newJours)
+  })
+  .then(() => db.ref("clients/" + uid).once("value"))
+  .then(s => {
+    const c = s.val() || {};
+    return db.ref("clients/" + uid).update({
+      solde:(+c.solde || 0) + finalMt,
+      solde_epargne:Math.max(0,(+c.solde_epargne || 0) - mt)
+    });
+  })
+  .then(() => db.ref("epargne/" + uid + "/" + eid + "/historique").push({
+    type:"retrait",
+    montant:mt,
+    montantRetire:mt,
+    montantFinal:finalMt,
+    penalite:penalty,
+    collecteAvant,
+    collecteApres:newCollecte,
+    timestamp:now.getTime(),
+    date_iso:now.toISOString(),
+    date_fr
+  }))
+  .then(() => {
+    if (penalty > 0) {
+      return db.ref("clients/" + ADMIN_UID).once("value")
+        .then(a => {
+          const ad = a.val() || {};
+          return db.ref("clients/" + ADMIN_UID).update({recompense:(+ad.recompense || 0) + penalty});
+        })
+        .then(() => pushNotif("Retrait avec pénalité","Retrait " + mt + " XOF sur " + data.nom + " - Pénalité " + penalty + " XOF. Reçu " + finalMt + " XOF"));
+    }
+    pushNotif("Retrait épargne","Retrait " + mt + " XOF sur " + data.nom + " - Reçu " + finalMt + " XOF");
+  })
+  .then(() => {
+    document.getElementById("rMont").value = "";
+    closeM();
+  })
+  .catch(err => {
+    console.error(err);
+    showAlert("Le retrait n'a pas pu être enregistré. Vérifie ta connexion et réessaie.");
+  });
+}
+
+firebase.auth().onAuthStateChanged(user => {
+  if (user) init();
+  else firebase.auth().signInAnonymously().catch(err => {
+    console.error(err);
+    showAlert("Connexion Firebase impossible.");
+  });
+});
+</script>
+</body>
+</html>
