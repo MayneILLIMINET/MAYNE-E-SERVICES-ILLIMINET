@@ -1,104 +1,91 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Mayne - Détail Épargne</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Mayne - Detail Epargne</title>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:system-ui,-apple-system,Arial}
 :root{--bg:#0f0f0f;--card:#1a1a1a;--card2:#222;--text:#fff;--muted:#aaa;--border:#2a2a2a;--nav:#000}
-body.light-mode{--bg:#f2f2f2;--card:#fff;--card2:#f8f8f8;--text:#111;--muted:#666;--border:#ddd;--nav:#fff}
 body{background:var(--bg);display:flex;justify-content:center;color:var(--text)}
 .app{max-width:480px;width:100%;min-height:100vh;background:var(--bg);padding:12px 12px 100px}
 .top{display:flex;justify-content:space-between;align-items:center;padding:6px 2px 14px}
 .back{width:36px;height:36px;background:var(--card);border:1px solid var(--border);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-weight:900;font-size:18px}
-.card{background:linear-gradient(135deg,#ff5000,#ff8c00);border-radius:22px;padding:20px;color:#fff;box-shadow:0 8px 24px rgba(255,80,0,.25)}
-.mont{font-size:38px;font-weight:900;text-align:center;margin:6px 0;letter-spacing:-.5px}
+.card{background:linear-gradient(135deg,#ff5000,#ff8c00);border-radius:22px;padding:20px;color:#fff}
+.mont{font-size:38px;font-weight:900;text-align:center;margin:6px 0}
 .card-meta{display:flex;justify-content:space-between;margin-top:14px;border-top:1px solid rgba(255,255,255,.25);padding-top:12px}
 .card-meta div{text-align:center;flex:1}
 .card-meta b{font-size:20px}
-.card-meta small{opacity:.9;font-size:11px}
 .subcard{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .white{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px}
 .white small{color:var(--muted);font-size:11px}
-.white b{font-size:14px}
 .btns{display:flex;gap:10px;padding:14px 0}
-.btn{flex:1;border:none;border-radius:999px;padding:14px;font-weight:900;cursor:pointer;font-size:14px}
+.btn{flex:1;border:none;border-radius:999px;padding:14px;font-weight:900;cursor:pointer}
 .btnW{background:#fff;color:#E65100}
 .btnG{background:#1B8A2A;color:#fff}
-.timer{border-radius:16px;padding:14px;display:flex;gap:12px;align-items:center;color:#fff;margin-bottom:6px}
+.timer{border-radius:16px;padding:14px;display:flex;gap:12px;align-items:center;color:#fff;margin-top:12px}
 .timer.ok{background:#1B8A2A}
 .timer.late{background:#c0392b}
-.cal-card{background:var(--card);border:1px solid var(--border);border-radius:22px;padding:16px;margin-top:6px;box-shadow:0 4px 16px rgba(0,0,0,.25)}
+.cal-card{background:var(--card);border:1px solid var(--border);border-radius:22px;padding:16px;margin-top:6px}
 .cal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
-.cal-head button{background:var(--card2);border:1px solid var(--border);color:var(--text);width:38px;height:38px;border-radius:50%;cursor:pointer;font-size:20px;font-weight:900}
+.cal-head button{background:var(--card2);border:1px solid var(--border);color:var(--text);width:38px;height:38px;border-radius:50%;font-size:20px;font-weight:900}
 .cal-head button:disabled{opacity:.25}
 .cal-title{text-align:center}
-.cal-title b{font-size:17px}
 .cal-title span{display:block;font-size:11px;color:var(--muted);margin-top:3px}
 .cal-progress{height:6px;background:var(--border);border-radius:999px;overflow:hidden;margin-bottom:12px}
-.cal-progress-fill{height:100%;background:linear-gradient(90deg,#ff5000,#ff8c00);border-radius:999px}
+.cal-progress-fill{height:100%;background:linear-gradient(90deg,#ff5000,#ff8c00)}
 .cal-legend{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
 .legend{font-size:10px;font-weight:800;padding:5px 9px;border-radius:999px}
 .legend-paye{background:#E8F5E9;color:#1B8A2A}
 .legend-venir{background:#FFF3E0;color:#E65100}
-.legend-today{border:2px solid #ff5000;color:var(--text)}
 .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}
-.cal-day{aspect-ratio:1;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;font-weight:800;background:var(--card2);border:1px solid var(--border);cursor:pointer;line-height:1.1}
-.cal-day.paye{background:#1B8A2A;color:#fff;border-color:#1B8A2A}
-.cal-day.venir{background:#ff5000;color:#fff;border-color:#ff5000}
+.cal-day{aspect-ratio:1;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;font-weight:800;background:var(--card2);border:1px solid var(--border);cursor:pointer}
+.cal-day.paye{background:#1B8A2A;color:#fff}
+.cal-day.venir{background:#ff5000;color:#fff}
 .cal-day.today{box-shadow:0 0 0 2px #ff5000}
-.cal-day small{font-size:7px;font-weight:900;letter-spacing:.3px;margin-top:1px}
+.cal-day small{font-size:7px;font-weight:900}
 .cal-day.empty{visibility:hidden}
 .cal-info{margin-top:12px;background:var(--card2);border-radius:14px;padding:12px;font-size:12px;line-height:1.6}
 .cal-info b{color:#ff5000}
 .hist-wrap{margin-top:6px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:12px}
 .hist-item{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border);font-size:13px;gap:10px}
-.hist-item:last-child{border:none}
-.badge{padding:4px 8px;border-radius:999px;font-size:10px;font-weight:900;display:inline-block}
+.badge{padding:4px 8px;border-radius:999px;font-size:10px;font-weight:900}
 .badge-depot{background:#E8F5E9;color:#1B8A2A}
 .badge-retrait{background:#FFE9E9;color:#c0392b}
 .totaux{display:flex;gap:8px;margin-bottom:10px}
-.totaux div{flex:1;padding:10px;border-radius:12px;text-align:center}
-.totaux .dep{background:#E8F5E9;color:#111}
-.totaux .ret{background:#FFE9E9;color:#111}
+.totaux div{flex:1;padding:10px;border-radius:12px;text-align:center;color:#111}
+.totaux .dep{background:#E8F5E9}
+.totaux .ret{background:#FFE9E9}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center;z-index:20}
 .modal.show{display:flex}
-.sheet{background:var(--card);color:var(--text);width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:18px;max-height:92vh;overflow:auto}
+.sheet{background:var(--card);width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:18px}
 .input{width:100%;padding:13px;border:1px solid var(--border);border-radius:12px;margin:6px 0;background:var(--bg);color:var(--text)}
-.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:var(--nav);border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(5,1fr);padding:8px 4px calc(8px + env(safe-area-inset-bottom));z-index:100}
-.nav-item{background:none;border:none;color:var(--muted);cursor:pointer;text-align:center;font-size:9px;font-weight:800;padding:4px 2px}
-.nav-item.active{color:#ff5000}
+.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:var(--nav);border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(5,1fr);padding:8px 4px;z-index:100}
+.nav-item{background:none;border:none;color:var(--muted);font-size:9px;font-weight:800}
 .nav-item .ico{font-size:20px;display:block}
 </style>
 </head>
 <body>
 <div class="app">
-<div class="top"><div style="display:flex;align-items:center;gap:10px"><div class="back" onclick="location.href='epargne.html'">‹</div><b id="nomTop" style="font-size:16px">Mayne</b></div><div style="font-size:20px">⚙️</div></div>
-<div class="card"><div style="text-align:center;font-size:13px;opacity:.95">Montant collecté <span onclick="toggle()" style="cursor:pointer">👁️</span></div><div class="mont" id="collecte">0.0 XOF</div><div class="card-meta"><div>Jours restants<br><b id="jours">0</b><br><small id="statutJour"></small></div><div style="width:1px;background:rgba(255,255,255,.25)"></div><div>Échéance<br><b id="dateFin">-</b></div></div></div>
+<div class="top"><div style="display:flex;align-items:center;gap:10px"><div class="back" onclick="location.href='epargne.html'">‹</div><b id="nomTop">Mayne</b></div><div>⚙️</div></div>
+<div class="card"><div style="text-align:center;font-size:13px">Montant collecté <span onclick="toggle()">👁️</span></div><div class="mont" id="collecte">0 XOF</div><div class="card-meta"><div>Jours restants<br><b id="jours">0</b><br><small id="statutJour"></small></div><div>Echéance<br><b id="dateFin">-</b></div></div></div>
 <div class="btns"><button class="btn btnW" onclick="openRet()">↓ Retirer</button><button class="btn btnG" onclick="openDep()">↑ Dépôt</button></div>
 <div class="subcard"><div class="white"><small>Fréquence</small><br><b id="freq">Par mois</b></div><div class="white"><small>Contribution</small><br><b id="contrib">2000 XOF</b></div></div>
-<div class="timer ok" id="timerBox" style="margin-top:12px"><div>⏳</div><div><b id="timerTitle">Prochain dépôt dans :</b><br><span id="countdown"></span></div></div>
-
-<h3 style="padding:14px 2px 8px;display:flex;justify-content:space-between;align-items:center">Tours — 31 jours <span id="tourSummary" style="font-size:11px;background:var(--card);padding:4px 10px;border-radius:999px;border:1px solid var(--border)">—</span></h3>
+<div class="timer ok" id="timerBox"><div>⏳</div><div><b id="timerTitle">Prochain dépôt dans :</b><br><span id="countdown"></span></div></div>
+<h3 style="padding:14px 2px 8px;display:flex;justify-content:space-between">Tours - 31 jours <span id="tourSummary" style="font-size:11px">-</span></h3>
 <div class="cal-card">
-<div class="cal-head">
-<button id="btnPrev" onclick="changeCycle(-1)">‹</button>
-<div class="cal-title"><b id="calCycle">Cycle 1</b><span id="calSous">Cycle 1 / 1 • Total 1 cycle</span></div>
-<button id="btnNext" onclick="changeCycle(1)">›</button>
-</div>
+<div class="cal-head"><button id="btnPrev" onclick="changeCycle(-1)">‹</button><div class="cal-title"><b id="calCycle">Cycle 1</b><span id="calSous">-</span></div><button id="btnNext" onclick="changeCycle(1)">›</button></div>
 <div class="cal-progress"><div class="cal-progress-fill" id="calProgress" style="width:0%"></div></div>
-<div class="cal-legend"><span class="legend legend-paye">✓ Payé</span><span class="legend legend-venir">● À venir</span><span class="legend legend-today">◯ Aujourd'hui</span></div>
+<div class="cal-legend"><span class="legend legend-paye">✓ Payé</span><span class="legend legend-venir">● A venir</span></div>
 <div class="cal-grid" id="calGrid"></div>
 <div class="cal-info" id="calInfo">Touche un jour pour voir le tour.</div>
 </div>
-
-<h3 style="padding:14px 2px 8px;display:flex;justify-content:space-between;align-items:center">Historique <span style="display:flex;gap:6px;align-items:center"><button onclick="telechargerPDF()" style="background:#ff5000;color:#fff;border:none;padding:7px 12px;border-radius:999px;font-weight:900;font-size:11px;cursor:pointer">⬇ PDF</button><span id="histTotal" style="font-size:12px;background:var(--card);padding:4px 8px;border-radius:999px;border:1px solid var(--border)">0 ops</span></span></h3>
-<div class="hist-wrap" id="histWrap"><div style="text-align:center;padding:20px;color:var(--muted)">Aucun historique</div></div>
+<h3 style="padding:14px 2px 8px;display:flex;justify-content:space-between;align-items:center">Historique <span><button onclick="telechargerPDF()" style="background:#ff5000;color:#fff;border:none;padding:7px 12px;border-radius:999px;font-weight:900;font-size:11px">⬇ PDF</button> <span id="histTotal" style="font-size:12px">0 ops</span></span></h3>
+<div class="hist-wrap" id="histWrap">Aucun historique</div>
 </div>
-
 <div class="bottom-nav">
 <button class="nav-item" onclick="location.href='index.html'"><span class="ico">🏠</span>Accueil</button>
 <button class="nav-item" onclick="location.href='live.html'"><span class="ico">⚽</span>Score Live</button>
@@ -106,239 +93,287 @@ body{background:var(--bg);display:flex;justify-content:center;color:var(--text)}
 <button class="nav-item" onclick="location.href='compte.html'"><span class="ico">👤</span>Profil</button>
 <button class="nav-item" onclick="location.href='index.html'"><span class="ico">❓</span>Aide</button>
 </div>
-
-<div class="modal" id="mAlert"><div class="sheet" style="text-align:center"><p id="alertTxt"></p><button class="input" style="background:#ff5000;color:#fff;border-radius:999px" onclick="closeM()">OK</button></div></div>
-<div class="modal" id="mConfirm"><div class="sheet" style="text-align:center"><p id="confirmTxt"></p><div style="display:flex;gap:10px"><button class="input" style="background:var(--card2);flex:1;border-radius:999px" onclick="closeM()">Annuler</button><button class="input" style="background:#1B8A2A;color:#fff;flex:1;border-radius:999px" id="confirmOk">Continuer</button></div></div></div>
-<div class="modal" id="mDep"><div class="sheet"><h3>Dépôt</h3><input id="dMont" type="number" class="input" placeholder="Montant"><button class="input" style="background:#1B8A2A;color:#fff;border-radius:999px" onclick="deposer()">Confirmer</button><button class="input" style="background:var(--card2);border-radius:999px" onclick="closeM()">Annuler</button></div></div>
-<div class="modal" id="mRet"><div class="sheet"><h3>Retrait</h3><input id="rMont" type="number" class="input" placeholder="Montant"><p id="penal" style="font-size:12px;color:#e74c3c;display:none">Bloquée : 5% pénalité</p><button class="input" style="background:#c0392b;color:#fff;border-radius:999px" onclick="retirer()">Retirer</button><button class="input" style="background:var(--card2);border-radius:999px" onclick="closeM()">Annuler</button></div></div>
+<div class="modal" id="mAlert"><div class="sheet" style="text-align:center"><p id="alertTxt"></p><button class="input" style="background:#ff5000;color:#fff" onclick="closeM()">OK</button></div></div>
+<div class="modal" id="mConfirm"><div class="sheet" style="text-align:center"><p id="confirmTxt"></p><div style="display:flex;gap:10px"><button class="input" style="flex:1" onclick="closeM()">Annuler</button><button class="input" style="background:#1B8A2A;color:#fff;flex:1" id="confirmOk">Continuer</button></div></div></div>
+<div class="modal" id="mDep"><div class="sheet"><h3>Dépôt</h3><input id="dMont" type="number" class="input" placeholder="Montant"><button class="input" style="background:#1B8A2A;color:#fff" onclick="deposer()">Confirmer</button><button class="input" onclick="closeM()">Annuler</button></div></div>
+<div class="modal" id="mRet"><div class="sheet"><h3>Retrait</h3><input id="rMont" type="number" class="input" placeholder="Montant"><p id="penal" style="font-size:12px;color:#e74c3c;display:none">Bloquée : 5% pénalité</p><button class="input" style="background:#c0392b;color:#fff" onclick="retirer()">Retirer</button><button class="input" onclick="closeM()">Annuler</button></div></div>
 <script>
-const cfg={apiKey:"AIzaSyDR0zDiGxisp4G-CDjltu8VFmxMMFjXI9E",authDomain:"mayneilliminetdb.firebaseapp.com",databaseURL:"https://mayneilliminetdb-default-rtdb.firebaseio.com",projectId:"mayneilliminetdb"};
-if(!firebase.apps.length)firebase.initializeApp(cfg);
-const db=firebase.database();
-const ADMIN_UID="0158612131";
-const ONESIGNAL_WEBHOOK='https://script.google.com/macros/s/AKfycbzoM5bqwSZm83RtFHaJK58ByQCqByYc2hCk58GA-97h0FTsC4cqca12cj38w0tf7jxv/exec';
-async function pushJS(destId,titre,message){if(!destId)return;try{await fetch(ONESIGNAL_WEBHOOK,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},body:JSON.stringify({destId:destId,titre:titre,message:message})});}catch(e){}}
+var cfg={apiKey:"AIzaSyDR0zDiGxisp4G-CDjltu8VFmxMMFjXI9E",authDomain:"mayneilliminetdb.firebaseapp.com",databaseURL:"https://mayneilliminetdb-default-rtdb.firebaseio.com",projectId:"mayneilliminetdb"};
+if(!firebase.apps.length){firebase.initializeApp(cfg);}
+var db=firebase.database();
+var ADMIN_UID="0158612131";
+var WEBHOOK="https://script.google.com/macros/s/AKfycbzoM5bqwSZm83RtFHaJK58ByQCqByYc2hCk58GA-97h0FTsC4cqca12cj38w0tf7jxv/exec";
+var uid="",eid="",data=null,vis=true,timer=null,targetTime=null;
+var cycleActuel=0,cycles=[],histList=[],cycleInit=false;
+function pushJS(destId,titre,message){
+  if(!destId){return;}
+  fetch(WEBHOOK,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/json"},body:JSON.stringify({destId:destId,titre:titre,message:message})}).catch(function(){});
+}
 function pushNotif(titre,msg){
-  const dateStr=new Date().toLocaleString('fr-FR');
+  var d=new Date().toLocaleString("fr-FR");
   pushJS(uid,titre,msg);
   pushJS(ADMIN_UID,titre,msg+" - Client:"+uid);
-  db.ref('notifications/'+uid).push({titre:titre,message:msg,date:dateStr});
-  db.ref('notifications/'+ADMIN_UID).push({titre:titre,message:msg+" - "+uid,date:dateStr});
+  db.ref("notifications/"+uid).push({titre:titre,message:msg,date:d});
+  db.ref("notifications/"+ADMIN_UID).push({titre:titre,message:msg+" - "+uid,date:d});
 }
-let uid,eid,data,vis=true,timer=null,targetTime=null;
-let cycleActuel=0, cycles=[];
-let histList=[];
-function getIntervalSec(f){const x=(f||'').toLowerCase();if(x.includes('jour'))return 86400;if(x.includes('semaine'))return 604800;return 2592000;}
-function getIntervalDays(f){const x=(f||'').toLowerCase();if(x.includes('jour'))return 1;if(x.includes('semaine'))return 7;return 30;}
-function getCollecte(){return Number((data.montantCollecte!==undefined&&data.montantCollecte!==null)?data.montantCollecte:(data.montant||0));}
+function getIntervalSec(f){
+  var x=(f||"").toLowerCase();
+  if(x.indexOf("jour")!==-1){return 86400;}
+  if(x.indexOf("semaine")!==-1){return 604800;}
+  return 2592000;
+}
+function getCollecte(){
+  if(!data){return 0;}
+  if(data.montantCollecte!==undefined&&data.montantCollecte!==null){return Number(data.montantCollecte);}
+  return Number(data.montant||0);
+}
 function init(){
-  const u=JSON.parse(localStorage.getItem('mayne_current_user')||'null');if(!u){location.href='index.html';return;}
-  uid=(u.phone||'').replace(/[^0-9]/g,'');eid=new URLSearchParams(location.search).get('id');
-  db.ref('epargne/'+uid+'/'+eid).on('value',function(s){if(!s.exists())return;data=s.val();
-    document.getElementById('nomTop').textContent=data.nom||'Mayne';
-    document.getElementById('collecte').textContent=vis?(getCollecte()+' XOF'):'••••••';
-    document.getElementById('freq').textContent=data.frequence||'Par mois';
-    document.getElementById('contrib').textContent=(+data.montant||2000)+' XOF';
-    document.getElementById('dateFin').textContent=data.echeance||'-';
-    const jr=Math.round(data.joursRestants||0);
-    document.getElementById('jours').textContent=Math.abs(jr);
-    document.getElementById('statutJour').textContent=jr<0?'En retard':jr===0?"Aujourd'hui":'Restants';
-    document.getElementById('penal').style.display=data.bloque?'block':'none';
+  var u=null;
+  try{u=JSON.parse(localStorage.getItem("mayne_current_user")||"null");}catch(e){u=null;}
+  if(!u){location.href="index.html";return;}
+  uid=(u.phone||"").replace(/[^0-9]/g,"");
+  eid=new URLSearchParams(location.search).get("id");
+  db.ref("epargne/"+uid+"/"+eid).on("value",function(s){
+    if(!s.exists()){return;}
+    data=s.val();
+    document.getElementById("nomTop").textContent=data.nom||"Mayne";
+    document.getElementById("collecte").textContent=vis?(getCollecte()+" XOF"):"••••••";
+    document.getElementById("freq").textContent=data.frequence||"Par mois";
+    document.getElementById("contrib").textContent=(Number(data.montant)||2000)+" XOF";
+    document.getElementById("dateFin").textContent=data.echeance||"-";
+    var jr=Math.round(Number(data.joursRestants)||0);
+    document.getElementById("jours").textContent=Math.abs(jr);
+    document.getElementById("statutJour").textContent=jr<0?"En retard":(jr===0?"Aujourd'hui":"Restants");
+    document.getElementById("penal").style.display=data.bloque?"block":"none";
     buildCycles();
-    const interval=getIntervalSec(data.frequence);
+    var interval=getIntervalSec(data.frequence);
     targetTime=data.prochainDepot?new Date(data.prochainDepot):new Date(Date.now()+interval*1000);
     startCountdown();
   });
-  db.ref('epargne/'+uid+'/'+eid+'/historique').on('value',function(snap){
-    const arr=[]; snap.forEach(function(c){ const v=c.val()||{}; v.id=c.key; arr.push(v); });
-    arr.sort(function(a,b){return (b.timestamp||0)-(a.timestamp||0);});
+  db.ref("epargne/"+uid+"/"+eid+"/historique").on("value",function(snap){
+    var arr=[];
+    snap.forEach(function(c){var v=c.val()||{};v.id=c.key;arr.push(v);});
+    arr.sort(function(a,b){return (Number(b.timestamp)||0)-(Number(a.timestamp)||0);});
     renderHist(arr);
   });
 }
 function buildCycles(){
-  const contrib=+data.montant||2000;
-  const obj=+data.objectif||contrib*5;
-  const nbTours=Math.max(1,Math.ceil(obj/contrib));
-  const collecte=getCollecte();
-  const payes=Math.floor(collecte/contrib);
-  const intervalDays=getIntervalDays(data.frequence);
-  const totalCycles=Math.max(1,Math.ceil(nbTours/31));
+  var contrib=Number(data.montant)||2000;
+  var obj=Number(data.objectif)||contrib*5;
+  var nbTours=Math.max(1,Math.ceil(obj/contrib));
+  var payes=Math.floor(getCollecte()/contrib);
+  var totalCycles=Math.max(1,Math.ceil(nbTours/31));
   cycles=[];
-  for(let c=0;c<totalCycles;c++){
-    const debut=c*31+1; const fin=Math.min((c+1)*31, nbTours);
-    const jours=[];
-    for(let tourNum=debut; tourNum<=fin; tourNum++){
-      jours.push({jour:tourNum-c*31,tourNum:tourNum,paye:tourNum<=payes,contrib:contrib,intervalDays:intervalDays});
+  for(var c=0;c<totalCycles;c++){
+    var debut=c*31+1;
+    var fin=Math.min((c+1)*31,nbTours);
+    var jours=[];
+    for(var t=debut;t<=fin;t++){
+      jours.push({jour:t-c*31,tourNum:t,paye:t<=payes,contrib:contrib});
     }
-    cycles.push({cycle:c+1,debut:debut,fin:fin,jours:jours,totalCycles:totalCycles});
+    cycles.push({cycle:c+1,jours:jours,totalCycles:totalCycles});
   }
-  let idx=0;
-  const prochainTour=payes+1;
-  if(prochainTour<=nbTours) idx=Math.floor((prochainTour-1)/31);
-  if(window._cycleInitDone){ idx=cycleActuel; if(idx>=cycles.length) idx=cycles.length-1; if(idx<0) idx=0; }
-  cycleActuel=idx; window._cycleInitDone=true;
-  document.getElementById('tourSummary').textContent=payes+' / '+nbTours+' payés • '+totalCycles+' cycle(s)';
+  var idx=0;
+  if(payes+1<=nbTours){idx=Math.floor(payes/31);}
+  if(cycleInit){idx=Math.min(Math.max(cycleActuel,0),cycles.length-1);}
+  cycleActuel=idx;
+  cycleInit=true;
+  document.getElementById("tourSummary").textContent=payes+" / "+nbTours+" payés";
   renderCycle();
 }
 function renderCycle(){
-  const cyc=cycles[cycleActuel]; if(!cyc) return;
-  const totalCycles=cycles.length;
-  document.getElementById('calCycle').textContent='Cycle '+(cycleActuel+1);
-  document.getElementById('calSous').textContent='Cycle '+(cycleActuel+1)+' / '+totalCycles+' • Total '+totalCycles+' cycle(s) • '+cyc.jours.length+' jour(s) ce cycle';
-  document.getElementById('btnPrev').disabled=cycleActuel===0;
-  document.getElementById('btnNext').disabled=cycleActuel===totalCycles-1;
-  const contrib=+data.montant||2000; const obj=+data.objectif||contrib*5;
-  const nbTours=Math.max(1,Math.ceil(obj/contrib)); const payes=Math.floor(getCollecte()/contrib);
-  const pct=Math.round(payes/nbTours*100);
-  document.getElementById('calProgress').style.width=pct+'%';
-  let h='';
-  for(let j=1;j<=31;j++){
-    let tour=null;
-    for(let k=0;k<cyc.jours.length;k++){ if(cyc.jours[k].jour===j){ tour=cyc.jours[k]; break; } }
-    if(!tour){ h+='<div class="cal-day empty"></div>'; continue; }
-    let cls='cal-day '+(tour.paye?'paye':'venir');
-    const jourActuel=(payes % 31)+1;
-    const estAujourdhui=(cycleActuel===Math.floor(payes/31) && j===jourActuel);
-    if(estAujourdhui) cls+=' today';
-    h+='<div class="'+cls+'" onclick="selectJour('+j+')"><span>'+j+'</span><small>'+(tour.paye?'✓ PAYÉ':'TOUR '+tour.tourNum)+'</small></div>';
+  var cyc=cycles[cycleActuel];
+  if(!cyc){return;}
+  var contrib=Number(data.montant)||2000;
+  var payes=Math.floor(getCollecte()/contrib);
+  document.getElementById("calCycle").textContent="Cycle "+(cycleActuel+1);
+  document.getElementById("calSous").textContent="Cycle "+(cycleActuel+1)+" / "+cycles.length;
+  document.getElementById("btnPrev").disabled=cycleActuel===0;
+  document.getElementById("btnNext").disabled=cycleActuel===cycles.length-1;
+  var obj=Number(data.objectif)||contrib*5;
+  var nbTours=Math.max(1,Math.ceil(obj/contrib));
+  document.getElementById("calProgress").style.width=Math.round(payes/nbTours*100)+"%";
+  var h="";
+  for(var j=1;j<=31;j++){
+    var tour=null;
+    for(var k=0;k<cyc.jours.length;k++){if(cyc.jours[k].jour===j){tour=cyc.jours[k];break;}}
+    if(!tour){h+='<div class="cal-day empty"></div>';continue;}
+    var cls="cal-day "+(tour.paye?"paye":"venir");
+    if(cycleActuel===Math.floor(payes/31)&&j===(payes%31)+1){cls+=" today";}
+    h+='<div class="'+cls+'" onclick="selectJour('+j+')"><span>'+j+"</span><small>"+(tour.paye?"✓ PAYÉ":"TOUR "+tour.tourNum)+"</small></div>";
   }
-  document.getElementById('calGrid').innerHTML=h;
-  let prochain=null;
-  for(let k=0;k<cyc.jours.length;k++){ if(!cyc.jours[k].paye){ prochain=cyc.jours[k]; break; } }
-  if(!prochain) prochain=cyc.jours[0];
-  if(prochain) showTourInfo(prochain,cyc);
+  document.getElementById("calGrid").innerHTML=h;
+  var prochain=null;
+  for(var m=0;m<cyc.jours.length;m++){if(!cyc.jours[m].paye){prochain=cyc.jours[m];break;}}
+  if(!prochain&&cyc.jours.length){prochain=cyc.jours[0];}
+  if(prochain){showTourInfo(prochain,cyc);}
 }
 function selectJour(jour){
-  const cyc=cycles[cycleActuel];
-  let tour=null;
-  for(let k=0;k<cyc.jours.length;k++){ if(cyc.jours[k].jour===jour){ tour=cyc.jours[k]; break; } }
-  if(!tour){ document.getElementById('calInfo').innerHTML='📅 <b>Jour '+jour+'</b> - Aucun tour ce jour-là.'; return; }
-  showTourInfo(tour,cyc);
+  var cyc=cycles[cycleActuel];
+  for(var k=0;k<cyc.jours.length;k++){
+    if(cyc.jours[k].jour===jour){showTourInfo(cyc.jours[k],cyc);return;}
+  }
 }
 function showTourInfo(t,cyc){
-  document.getElementById('calInfo').innerHTML=(t.paye?'✅ <b>Tour '+t.tourNum+' - Payé</b>':'🟠 <b>Tour '+t.tourNum+' - À venir</b>')+' • Jour <b>'+t.jour+' / 31</b> • Cycle <b>'+cyc.cycle+' / '+cyc.totalCycles+'</b> • <b>'+t.contrib.toLocaleString('fr-FR')+' XOF</b> • '+(data.frequence||'');
+  document.getElementById("calInfo").innerHTML=(t.paye?"✅ <b>Tour "+t.tourNum+" - Payé</b>":"🟠 <b>Tour "+t.tourNum+" - A venir</b>")+" • Jour <b>"+t.jour+" / 31</b> • Cycle <b>"+cyc.cycle+" / "+cyc.totalCycles+"</b> • <b>"+t.contrib.toLocaleString("fr-FR")+" XOF</b>";
 }
 function changeCycle(delta){
-  let n=cycleActuel+delta;
-  if(n<0) n=0; if(n>=cycles.length) n=cycles.length-1;
-  cycleActuel=n; renderCycle();
+  cycleActuel=Math.min(Math.max(cycleActuel+delta,0),cycles.length-1);
+  renderCycle();
+}
+function estDepot(it){
+  var type=(it.type||"").toLowerCase();
+  return type.indexOf("depot")!==-1||type.indexOf("dépôt")!==-1;
+}
+function montantHist(it){
+  if(it.montant!==undefined&&it.montant!==null){return Number(it.montant);}
+  return Number(it.montantFinal||0);
 }
 function renderHist(list){
   histList=list;
-  document.getElementById('histTotal').textContent=list.length+' ops';
-  const wrap=document.getElementById('histWrap');
-  if(list.length===0){ wrap.innerHTML='<div style="text-align:center;padding:20px;color:var(--muted)">Aucun historique</div>'; return; }
-  let h=''; let totalDepot=0,totalRetrait=0;
+  document.getElementById("histTotal").textContent=list.length+" ops";
+  var wrap=document.getElementById("histWrap");
+  if(!list.length){wrap.innerHTML="Aucun historique";return;}
+  var totalDepot=0,totalRetrait=0,h="";
   list.forEach(function(it){
-    const type=(it.type||'').toLowerCase();
-    const isDepot=(type.indexOf('depot')!==-1||type.indexOf('dépôt')!==-1);
-    const mt=Number((it.montant!==undefined&&it.montant!==null)?it.montant:(it.montantFinal||0));
-    if(isDepot) totalDepot+=mt; else totalRetrait+=mt;
-    h+='<div class="hist-item"><div><span class="badge '+(isDepot?'badge-depot':'badge-retrait')+'">'+(isDepot?'DÉPÔT':'RETRAIT')+'</span><br><small style="color:var(--muted)">'+(it.date_fr||'')+'</small>'+(it.penalite?'<br><small style="color:red">Pénalité: '+it.penalite+'F</small>':'')+'</div><div style="text-align:right"><b style="color:'+(isDepot?'#1B8A2A':'#c0392b')+'">'+(isDepot?'+':'-')+mt.toLocaleString('fr-FR')+' XOF</b><br><small>Reçu: '+((it.montantFinal!==undefined&&it.montantFinal!==null)?it.montantFinal:mt)+'F</small><br><small style="color:var(--muted)">Collecte après: '+((it.collecteApres!==undefined&&it.collecteApres!==null)?it.collecteApres:'-')+'F</small></div></div>';
+    var dep=estDepot(it);
+    var mt=montantHist(it);
+    if(dep){totalDepot+=mt;}else{totalRetrait+=mt;}
+    var recu=(it.montantFinal!==undefined&&it.montantFinal!==null)?it.montantFinal:mt;
+    var apres=(it.collecteApres!==undefined&&it.collecteApres!==null)?it.collecteApres:"-";
+    h+='<div class="hist-item"><div><span class="badge '+(dep?"badge-depot":"badge-retrait")+'">'+(dep?"DÉPÔT":"RETRAIT")+'</span><br><small>'+(it.date_fr||"")+"</small>"+(it.penalite?'<br><small style="color:red">Pénalité: '+it.penalite+"F</small>":"")+'</div><div style="text-align:right"><b style="color:'+(dep?"#1B8A2A":"#c0392b")+'">'+(dep?"+":"-")+mt.toLocaleString("fr-FR")+" XOF</b><br><small>Reçu: "+recu+"F</small><br><small>Collecte après: "+apres+"F</small></div></div>";
   });
-  h='<div class="totaux"><div class="dep"><small>Total dépôts</small><br><b style="color:#1B8A2A">+'+totalDepot.toLocaleString('fr-FR')+' F</b></div><div class="ret"><small>Total retraits</small><br><b style="color:#c0392b">-'+totalRetrait.toLocaleString('fr-FR')+' F</b></div></div>'+h;
+  h='<div class="totaux"><div class="dep"><small>Total dépôts</small><br><b>+'+totalDepot.toLocaleString("fr-FR")+' F</b></div><div class="ret"><small>Total retraits</small><br><b>-'+totalRetrait.toLocaleString("fr-FR")+" F</b></div></div>"+h;
   wrap.innerHTML=h;
 }
 function telechargerPDF(){
-  if(!histList.length){ showAlert('Aucune collecte à télécharger'); return; }
-  let totalDepot=0,totalRetrait=0,rows='';
-  const liste=histList.slice().reverse();
-  liste.forEach(function(it){
-    const type=(it.type||'').toLowerCase();
-    const isDepot=(type.indexOf('depot')!==-1||type.indexOf('dépôt')!==-1);
-    const mt=Number((it.montant!==undefined&&it.montant!==null)?it.montant:(it.montantFinal||0));
-    if(isDepot) totalDepot+=mt; else totalRetrait+=mt;
-    rows+='<tr><td>'+(it.date_fr||'')+'</td><td>'+(isDepot?'Dépôt':'Retrait')+'</td><td style="text-align:right;color:'+(isDepot?'green':'red')+'">'+(isDepot?'+':'-')+mt.toLocaleString('fr-FR')+' XOF</td><td style="text-align:right">'+((it.collecteApres!==undefined&&it.collecteApres!==null)?it.collecteApres:'-')+' F</td></tr>';
+  if(!histList.length){showAlert("Aucune collecte à télécharger");return;}
+  var totalDepot=0,totalRetrait=0,rows="";
+  histList.slice().reverse().forEach(function(it){
+    var dep=estDepot(it);
+    var mt=montantHist(it);
+    if(dep){totalDepot+=mt;}else{totalRetrait+=mt;}
+    var apres=(it.collecteApres!==undefined&&it.collecteApres!==null)?it.collecteApres:"-";
+    rows+="<tr><td>"+(it.date_fr||"")+"</td><td>"+(dep?"Dépôt":"Retrait")+'</td><td style="text-align:right;color:'+(dep?"green":"red")+'">'+(dep?"+":"-")+mt.toLocaleString("fr-FR")+' XOF</td><td style="text-align:right">'+apres+" F</td></tr>";
   });
-  const w=window.open('','_blank');
-  if(!w){ showAlert('Autorise les fenêtres pop-up pour le PDF'); return; }
-  w.document.write('<html><head><meta charset="UTF-8"><title>Collectes - '+(data.nom||'Mayne')+'</title><style>body{font-family:Arial;padding:24px}h1{color:#ff5000}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{border:1px solid #ddd;padding:10px;font-size:13px}th{background:#ff5000;color:#fff;text-align:left}</style></head><body><h1>Mayne - Collectes Épargne</h1><p><b>'+(data.nom||'')+'</b> • '+(data.frequence||'')+' • Contribution: '+(data.montant||0)+' XOF<br>Montant collecté: <b>'+getCollecte().toLocaleString('fr-FR')+' XOF</b></p><table><tr><th>Date</th><th>Type</th><th>Montant</th><th>Collecte après</th></tr>'+rows+'</table><p><b>Total dépôts: +'+totalDepot.toLocaleString('fr-FR')+' F</b> &nbsp; <b style="color:red">Total retraits: -'+totalRetrait.toLocaleString('fr-FR')+' F</b></p><script>window.onload=function(){window.print();};<\/script></body></html>');
-  w.document.close();
+  var html="<html><head><meta charset='UTF-8'><title>Collectes</title><style>body{font-family:Arial;padding:24px}h1{color:#ff5000}table{width:100%;border-collapse:collapse}th,td{border:1px solid #ddd;padding:10px;font-size:13px}th{background:#ff5000;color:#fff;text-align:left}</style></head><body>";
+  html+="<h1>Mayne - Collectes Epargne</h1><p><b>"+(data.nom||"")+"</b> - "+(data.frequence||"")+"<br>Montant collecté: <b>"+getCollecte().toLocaleString("fr-FR")+" XOF</b></p>";
+  html+="<table><tr><th>Date</th><th>Type</th><th>Montant</th><th>Collecte après</th></tr>"+rows+"</table>";
+  html+="<p><b>Total dépôts: +"+totalDepot.toLocaleString("fr-FR")+" F</b> - <b>Total retraits: -"+totalRetrait.toLocaleString("fr-FR")+" F</b></p></body></html>";
+  var frame=document.createElement("iframe");
+  frame.style.position="fixed";
+  frame.style.right="0";
+  frame.style.bottom="0";
+  frame.style.width="0";
+  frame.style.height="0";
+  frame.style.border="0";
+  document.body.appendChild(frame);
+  var doc=frame.contentWindow.document;
+  doc.open();
+  doc.write(html);
+  doc.close();
+  setTimeout(function(){
+    frame.contentWindow.focus();
+    frame.contentWindow.print();
+  },500);
 }
 function startCountdown(){
   clearInterval(timer);
   timer=setInterval(function(){
-    if(!targetTime)return;
-    const diff=targetTime-new Date();
-    const box=document.getElementById('timerBox');
-    const title=document.getElementById('timerTitle');
-    const cd=document.getElementById('countdown');
+    if(!targetTime){return;}
+    var diff=targetTime-new Date();
+    var box=document.getElementById("timerBox");
+    var title=document.getElementById("timerTitle");
+    var cd=document.getElementById("countdown");
     if(diff<=0){
-      box.className='timer late';
-      title.textContent='⚠️ Dépôt en retard depuis :';
-      const j=Math.floor(Math.abs(diff)/86400000);
-      const h=Math.floor((Math.abs(diff)%86400000)/3600000);
-      cd.textContent=j+'j '+h+'h de retard';
+      box.className="timer late";
+      title.textContent="⚠️ Dépôt en retard depuis :";
+      cd.textContent=Math.floor(Math.abs(diff)/86400000)+"j "+Math.floor((Math.abs(diff)%86400000)/3600000)+"h de retard";
     }else{
-      box.className='timer ok';
-      title.textContent='Prochain dépôt dans :';
-      const j=Math.floor(diff/86400000);
-      const h=Math.floor((diff%86400000)/3600000);
-      const m=Math.floor((diff%3600000)/60000);
-      cd.textContent=j+'j '+h+'h '+m+'m';
+      box.className="timer ok";
+      title.textContent="Prochain dépôt dans :";
+      cd.textContent=Math.floor(diff/86400000)+"j "+Math.floor((diff%86400000)/3600000)+"h "+Math.floor((diff%3600000)/60000)+"m";
     }
   },1000);
 }
-function toggle(){vis=!vis;document.getElementById('collecte').textContent=vis?(getCollecte()+' XOF'):'••••••';}
-function openDep(){document.getElementById('mDep').classList.add('show');}
-function openRet(){document.getElementById('mRet').classList.add('show');}
-function closeM(){document.querySelectorAll('.modal').forEach(function(m){m.classList.remove('show');});}
-function showAlert(t){closeM();document.getElementById('alertTxt').textContent=t;document.getElementById('mAlert').classList.add('show');}
-function showConfirm(t,cb){closeM();document.getElementById('confirmTxt').textContent=t;document.getElementById('mConfirm').classList.add('show');document.getElementById('confirmOk').onclick=function(){closeM();cb();};}
+function toggle(){vis=!vis;document.getElementById("collecte").textContent=vis?(getCollecte()+" XOF"):"••••••";}
+function openDep(){document.getElementById("mDep").classList.add("show");}
+function openRet(){document.getElementById("mRet").classList.add("show");}
+function closeM(){
+  var list=document.querySelectorAll(".modal");
+  for(var i=0;i<list.length;i++){list[i].classList.remove("show");}
+}
+function showAlert(t){closeM();document.getElementById("alertTxt").textContent=t;document.getElementById("mAlert").classList.add("show");}
+function showConfirm(t,cb){
+  closeM();
+  document.getElementById("confirmTxt").textContent=t;
+  document.getElementById("mConfirm").classList.add("show");
+  document.getElementById("confirmOk").onclick=function(){closeM();cb();};
+}
 async function deposer(){
-  const mt=Number(document.getElementById('dMont').value);if(!mt){showAlert('Montant');return;}
-  const contrib=+data.montant||1000;const interval=getIntervalSec(data.frequence);
-  const collecteAvant=getCollecte();
-  const newCollecte=collecteAvant+mt;
-  const newJours=Math.max(0,(data.joursRestants||0)-(mt/contrib)*(interval/86400));
-  const newProchain=new Date(Date.now()+interval*1000).toISOString();
-  const now=new Date();
+  var mt=Number(document.getElementById("dMont").value);
+  if(!mt){showAlert("Montant");return;}
+  var contrib=Number(data.montant)||1000;
+  var interval=getIntervalSec(data.frequence);
+  var avant=getCollecte();
+  var apres=avant+mt;
+  var jours=Math.max(0,(Number(data.joursRestants)||0)-(mt/contrib)*(interval/86400));
+  var now=new Date();
   try{
-    await db.ref('epargne/'+uid+'/'+eid+'/historique').push({type:'depot',montant:mt,montantFinal:mt,penalite:0,collecteAvant:collecteAvant,collecteApres:newCollecte,timestamp:now.getTime(),date_iso:now.toISOString(),date_fr:now.toLocaleString('fr-FR'),frequence:data.frequence||''});
-    await db.ref('epargne/'+uid+'/'+eid).update({montantCollecte:newCollecte,joursRestants:Math.round(newJours),prochainDepot:newProchain});
-    const s=await db.ref('clients/'+uid).once('value');const c=s.val()||{};
-    await db.ref('clients/'+uid).update({solde_epargne:(+c.solde_epargne||0)+mt});
-    pushNotif("Dépôt épargne","Dépôt "+mt+" XOF sur "+data.nom+" - "+data.frequence);
-    document.getElementById('dMont').value='';closeM();
-  }catch(e){showAlert('Erreur dépôt: '+e.message);}
+    await db.ref("epargne/"+uid+"/"+eid+"/historique").push({type:"depot",montant:mt,montantFinal:mt,penalite:0,collecteAvant:avant,collecteApres:apres,timestamp:now.getTime(),date_iso:now.toISOString(),date_fr:now.toLocaleString("fr-FR"),frequence:data.frequence||""});
+    await db.ref("epargne/"+uid+"/"+eid).update({montantCollecte:apres,joursRestants:Math.round(jours),prochainDepot:new Date(Date.now()+interval*1000).toISOString()});
+    var s=await db.ref("clients/"+uid).once("value");
+    var c=s.val()||{};
+    await db.ref("clients/"+uid).update({solde_epargne:(Number(c.solde_epargne)||0)+mt});
+    pushNotif("Dépôt épargne","Dépôt "+mt+" XOF sur "+data.nom);
+    document.getElementById("dMont").value="";
+    closeM();
+  }catch(e){showAlert("Erreur dépôt: "+e.message);}
 }
 function retirer(){
-  const mt=Number(document.getElementById('rMont').value);if(!mt){showAlert('Montant');return;}
-  if(mt>getCollecte()){showAlert('Insuffisant');return;}
-  let penalty=0,finalMt=mt;
+  var mt=Number(document.getElementById("rMont").value);
+  if(!mt){showAlert("Montant");return;}
+  if(mt>getCollecte()){showAlert("Insuffisant");return;}
+  var penalty=0,finalMt=mt;
   if(data.bloque){
-    const p=(data.echeance||'').split('/');
-    const fin=p.length===3?new Date(p[2]+'-'+p[1]+'-'+p[0]):null;
+    var p=(data.echeance||"").split("/");
+    var fin=p.length===3?new Date(p[2]+"-"+p[1]+"-"+p[0]):null;
     if(fin&&fin>new Date()){
-      penalty=Math.round(mt*0.05);finalMt=mt-penalty;
-      showConfirm('Bloquée: pénalité 5% = '+penalty+'F. Tu recevras '+finalMt+'F',function(){doRetrait(mt,finalMt,penalty);});
+      penalty=Math.round(mt*0.05);
+      finalMt=mt-penalty;
+      showConfirm("Bloquée: pénalité 5% = "+penalty+"F. Tu recevras "+finalMt+"F",function(){doRetrait(mt,finalMt,penalty);});
       return;
     }
   }
   doRetrait(mt,finalMt,penalty);
 }
 async function doRetrait(mt,finalMt,penalty){
-  const contrib=+data.montant||1000;const interval=getIntervalSec(data.frequence);
-  const collecteAvant=getCollecte();
-  const newCollecte=Math.max(0,collecteAvant-mt);
-  const newJours=(data.joursRestants||0)+(mt/contrib)*(interval/86400);
-  const now=new Date();
+  var contrib=Number(data.montant)||1000;
+  var interval=getIntervalSec(data.frequence);
+  var avant=getCollecte();
+  var apres=Math.max(0,avant-mt);
+  var jours=(Number(data.joursRestants)||0)+(mt/contrib)*(interval/86400);
+  var now=new Date();
   try{
-    await db.ref('epargne/'+uid+'/'+eid+'/historique').push({type:'retrait',montant:mt,montantFinal:finalMt,penalite:penalty,collecteAvant:collecteAvant,collecteApres:newCollecte,timestamp:now.getTime(),date_iso:now.toISOString(),date_fr:now.toLocaleString('fr-FR')});
-    await db.ref('epargne/'+uid+'/'+eid).update({montantCollecte:newCollecte,joursRestants:Math.round(newJours)});
-    const s=await db.ref('clients/'+uid).once('value');const c=s.val()||{};
-    await db.ref('clients/'+uid).update({solde:(+c.solde||0)+finalMt,solde_epargne:Math.max(0,(+c.solde_epargne||0)-mt)});
+    await db.ref("epargne/"+uid+"/"+eid+"/historique").push({type:"retrait",montant:mt,montantFinal:finalMt,penalite:penalty,collecteAvant:avant,collecteApres:apres,timestamp:now.getTime(),date_iso:now.toISOString(),date_fr:now.toLocaleString("fr-FR")});
+    await db.ref("epargne/"+uid+"/"+eid).update({montantCollecte:apres,joursRestants:Math.round(jours)});
+    var s=await db.ref("clients/"+uid).once("value");
+    var c=s.val()||{};
+    await db.ref("clients/"+uid).update({solde:(Number(c.solde)||0)+finalMt,solde_epargne:Math.max(0,(Number(c.solde_epargne)||0)-mt)});
     if(penalty>0){
-      const a=await db.ref('clients/'+ADMIN_UID).once('value');const ad=a.val()||{};
-      await db.ref('clients/'+ADMIN_UID).update({recompense:(+ad.recompense||0)+penalty});
-      pushNotif("Retrait avec pénalité","Retrait "+mt+" XOF sur "+data.nom+" - Pénalité "+penalty+"F. Reçu "+finalMt+"F");
-    }else{
-      pushNotif("Retrait épargne","Retrait "+mt+" XOF sur "+data.nom+" - Reçu "+finalMt+"F");
+      var a=await db.ref("clients/"+ADMIN_UID).once("value");
+      var ad=a.val()||{};
+      await db.ref("clients/"+ADMIN_UID).update({recompense:(Number(ad.recompense)||0)+penalty});
     }
-    document.getElementById('rMont').value='';closeM();
-  }catch(e){showAlert('Erreur retrait: '+e.message);}
+    pushNotif("Retrait épargne","Retrait "+mt+" XOF sur "+data.nom+" - Reçu "+finalMt+"F");
+    document.getElementById("rMont").value="";
+    closeM();
+  }catch(e){showAlert("Erreur retrait: "+e.message);}
 }
-firebase.auth().onAuthStateChanged(function(user){if(user){init();}else{firebase.auth().signInAnonymously();}});
+firebase.auth().onAuthStateChanged(function(user){
+  if(user){init();}
+  else{firebase.auth().signInAnonymously();}
+});
 </script>
 </body>
-</html> 
+</html>
