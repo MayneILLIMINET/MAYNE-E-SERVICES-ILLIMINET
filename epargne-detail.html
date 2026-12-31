@@ -604,65 +604,80 @@ function retirer() {
   doRetrait(mt,finalMt,penalty);
 }
 
-function doRetrait(mt, finalMt, penalty) {
+async function doRetrait(mt, finalMt, penalty) {
   const contrib = +data.montant || 1000;
   const interval = getIntervalSec(data.frequence);
   const collecteAvant = getCollecte();
-  const newCollecte = Math.max(0,collecteAvant - mt);
-  const newJours = (data.joursRestants ?? 0) + (mt / contrib) * (interval / 86400);
+  const newCollecte = Math.max(0, collecteAvant - mt);
+  const newJours = Number(data.joursRestants || 0) + (mt / contrib) * (interval / 86400);
   const now = new Date();
   const date_fr = now.toLocaleString("fr-FR");
+  let etape = "lecture du compte client";
 
-  db.ref("epargne/" + uid + "/" + eid).update({
-    montantCollecte:newCollecte,
-    joursRestants:Math.round(newJours)
-  })
-  .then(() => db.ref("clients/" + uid).once("value"))
-  .then(s => {
-    const c = s.val() || {};
-    return db.ref("clients/" + uid).update({
-      solde:(+c.solde || 0) + finalMt,
-      solde_epargne:Math.max(0,(+c.solde_epargne || 0) - mt)
-    });
-  })
-  .then(() => db.ref("epargne/" + uid + "/" + eid + "/historique").push({
-    type:"retrait",
-    montant:mt,
-    montantRetire:mt,
-    montantFinal:finalMt,
-    penalite:penalty,
-    collecteAvant,
-    collecteApres:newCollecte,
-    timestamp:now.getTime(),
-    date_iso:now.toISOString(),
-    date_fr
-  }))
-  .then(async () => {
+  try {
+    // Lire le solde actuel avant de préparer une écriture atomique.
+    const clientSnap = await db.ref("clients/" + uid).once("value");
+    const client = clientSnap.val() || {};
+    const soldeActuel = Number(client.solde || 0);
+    const epargneActuelle = Number(client.solde_epargne || 0);
+    const nouveauSolde = soldeActuel + finalMt;
+    const nouvelleEpargne = Math.max(0, epargneActuelle - mt);
+
+    // Toutes les écritures principales sont regroupées : soit retrait + portefeuille +
+    // historique sont enregistrés ensemble, soit aucune de ces écritures ne l'est.
+    const histRef = db.ref("epargne/" + uid + "/" + eid + "/historique").push();
+    const updates = {};
+    updates["epargne/" + uid + "/" + eid + "/montantCollecte"] = newCollecte;
+    updates["epargne/" + uid + "/" + eid + "/joursRestants"] = Math.round(newJours);
+    updates["clients/" + uid + "/solde"] = nouveauSolde;
+    updates["clients/" + uid + "/solde_epargne"] = nouvelleEpargne;
+    updates["epargne/" + uid + "/" + eid + "/historique/" + histRef.key] = {
+      type: "retrait",
+      montant: mt,
+      montantRetire: mt,
+      montantFinal: finalMt,
+      penalite: penalty,
+      collecteAvant,
+      collecteApres: newCollecte,
+      timestamp: now.getTime(),
+      date_iso: now.toISOString(),
+      date_fr,
+      frequence: data.frequence
+    };
+
+    etape = "enregistrement du retrait, du solde et de l'historique";
+    await db.ref().update(updates);
+
+    // La récompense administrateur est secondaire : un refus sur ce champ ne doit
+    // jamais annuler ni faire apparaître comme échoué un retrait déjà enregistré.
     if (penalty > 0) {
-      await db.ref("clients/" + ADMIN_UID).once("value")
-        .then(a => {
-          const ad = a.val() || {};
-          return db.ref("clients/" + ADMIN_UID).update({recompense:(+ad.recompense || 0) + penalty});
-        });
-      await pushNotif(
-        "Retrait avec pénalité",
-        "Retrait : -" + mt + " XOF sur " + data.nom + " - Pénalité : " + penalty + " XOF - Montant reçu : " + finalMt + " XOF"
-      );
-    } else {
-      await pushNotif(
-        "Retrait épargne",
-        "Retrait : -" + mt + " XOF sur " + data.nom + " - Montant reçu : " + finalMt + " XOF"
-      );
+      try {
+        etape = "mise à jour de la récompense administrateur";
+        await db.ref("clients/" + ADMIN_UID + "/recompense").transaction(current =>
+          (Number(current) || 0) + penalty
+        );
+      } catch (adminErr) {
+        console.error("Retrait enregistré, mais récompense admin non mise à jour:", adminErr);
+      }
     }
-  })
-  .then(() => {
+
+    etape = "envoi des notifications";
+    const notifTitre = penalty > 0 ? "Retrait avec pénalité" : "Retrait épargne";
+    const notifMessage = "Retrait : -" + mt + " XOF sur " + data.nom +
+      (penalty > 0 ? " - Pénalité : " + penalty + " XOF" : "") +
+      " - Montant reçu : " + finalMt + " XOF";
+    await pushNotif(notifTitre, notifMessage);
+
     document.getElementById("rMont").value = "";
     closeM();
-  })
-  .catch(err => {
-    console.error(err);
-    showAlert("Le retrait n'a pas pu être enregistré. Vérifie ta connexion et réessaie.");
-  });
+    showAlert("Retrait de " + mt.toLocaleString("fr-FR") + " XOF enregistré. " +
+      "Montant crédité : " + finalMt.toLocaleString("fr-FR") + " XOF.");
+  } catch (err) {
+    console.error("Erreur retrait à l'étape : " + etape, err);
+    const code = err && err.code ? err.code : "ERREUR";
+    const detail = err && err.message ? err.message : String(err || "Erreur inconnue");
+    showAlert("Retrait non enregistré (" + code + "). Étape : " + etape + ". " + detail);
+  }
 }
 
 firebase.auth().onAuthStateChanged(user => {
