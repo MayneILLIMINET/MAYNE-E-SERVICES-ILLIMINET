@@ -171,19 +171,29 @@ const ONESIGNAL_WEBHOOK = "https://script.google.com/macros/s/AKfycbzoM5bqwSZm83
 async function pushJS(destId, titre, message) {
   if (!destId) return;
   try {
+    // En mode no-cors, utiliser text/plain évite le pré-vol CORS du Content-Type application/json.
+    // Le corps reste du JSON pour que le webhook Apps Script puisse le lire avec JSON.parse().
     await fetch(ONESIGNAL_WEBHOOK, {
-      method: "POST", mode: "no-cors",
-      headers: {"Content-Type":"application/json"},
+      method: "POST",
+      mode: "no-cors",
+      headers: {"Content-Type":"text/plain;charset=UTF-8"},
       body: JSON.stringify({destId, titre, message})
     });
-  } catch(e) {}
+  } catch (e) {
+    console.error("Envoi notification OneSignal impossible:", e);
+  }
 }
-function pushNotif(titre, msg) {
+async function pushNotif(titre, msg) {
   const dateStr = new Date().toLocaleString("fr-FR");
-  pushJS(uid, titre, msg);
-  pushJS(ADMIN_UID, titre, msg + " - Client:" + uid);
-  db.ref("notifications/" + uid).push({titre, message:msg, date:dateStr});
-  db.ref("notifications/" + ADMIN_UID).push({titre, message:msg + " - " + uid, date:dateStr});
+  // Même circuit de notification pour les dépôts et les retraits : client + administrateur.
+  const tasks = [
+    pushJS(uid, titre, msg),
+    pushJS(ADMIN_UID, titre, msg + " - Client:" + uid),
+    db.ref("notifications/" + uid).push({titre, message:msg, date:dateStr}),
+    db.ref("notifications/" + ADMIN_UID).push({titre, message:msg + " - " + uid, date:dateStr})
+  ];
+  // Une panne de notification ne doit pas annuler une opération financière déjà enregistrée.
+  await Promise.allSettled(tasks);
 }
 
 let uid, eid, data, vis = true, timer = null, targetTime = null;
@@ -333,11 +343,15 @@ function renderHist(list) {
 
   let totalDepot = 0, totalRetrait = 0, h = "";
   list.forEach(it => {
-    const type = String(it.type || "").toLowerCase();
-    const isDepot = type === "depot";
-    const montant = Number(it.montant ?? it.montantRetire ?? it.montantDepot ?? it.montantFinal ?? 0);
-    const montantFinal = Number(it.montantFinal ?? montant);
-    const penalite = Number(it.penalite || 0);
+    const type = String(it.type || it.operation || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    const isDepot = type.includes("depot") || type.includes("deposit") || type.includes("versement");
+    // Le montant d'un retrait reste positif dans Firebase ; le signe moins est ajouté à l'affichage.
+    const rawMontant = isDepot
+      ? (it.montantDepot ?? it.montant ?? it.montantRetire ?? it.montantFinal ?? 0)
+      : (it.montantRetire ?? it.montant ?? it.montantDepot ?? it.montantFinal ?? 0);
+    const montant = Math.abs(Number(rawMontant) || 0);
+    const montantFinal = Math.abs(Number(it.montantFinal ?? montant) || 0);
+    const penalite = Math.abs(Number(it.penalite || 0) || 0);
     if (isDepot) totalDepot += montant;
     else totalRetrait += montant;
 
@@ -349,7 +363,7 @@ function renderHist(list) {
           ${penalite > 0 ? `<br><small style="color:#e74c3c">Pénalité : ${penalite.toLocaleString("fr-FR")} XOF</small>` : ""}
         </div>
         <div style="text-align:right;min-width:130px">
-          <b style="color:${isDepot ? "#1B8A2A" : "#c0392b"}">${isDepot ? "+" : "−"}${montant.toLocaleString("fr-FR")} XOF</b>
+          <b style="color:${isDepot ? "#1B8A2A" : "#c0392b"}">${isDepot ? "+" : "-"}${montant.toLocaleString("fr-FR")} XOF</b>
           <br><small>${isDepot ? "Versé" : "Retiré"} : ${montant.toLocaleString("fr-FR")} XOF</small>
           ${!isDepot ? `<br><small>Reçu : ${montantFinal.toLocaleString("fr-FR")} XOF</small>` : ""}
           <br><small style="color:var(--muted)">Collecte après : ${Number(it.collecteApres || 0).toLocaleString("fr-FR")} XOF</small>
@@ -561,8 +575,8 @@ function deposer() {
     collecteAvant, collecteApres:newCollecte, timestamp:now.getTime(),
     date_iso:now.toISOString(), date_fr, frequence:data.frequence
   }))
-  .then(() => {
-    pushNotif("Dépôt épargne","Dépôt " + mt + " XOF sur " + data.nom + " - " + data.frequence);
+  .then(async () => {
+    await pushNotif("Dépôt épargne", "Dépôt : +" + mt + " XOF sur " + data.nom + " - " + data.frequence);
     document.getElementById("dMont").value = "";
     closeM();
   })
@@ -623,16 +637,23 @@ function doRetrait(mt, finalMt, penalty) {
     date_iso:now.toISOString(),
     date_fr
   }))
-  .then(() => {
+  .then(async () => {
     if (penalty > 0) {
-      return db.ref("clients/" + ADMIN_UID).once("value")
+      await db.ref("clients/" + ADMIN_UID).once("value")
         .then(a => {
           const ad = a.val() || {};
           return db.ref("clients/" + ADMIN_UID).update({recompense:(+ad.recompense || 0) + penalty});
-        })
-        .then(() => pushNotif("Retrait avec pénalité","Retrait " + mt + " XOF sur " + data.nom + " - Pénalité " + penalty + " XOF. Reçu " + finalMt + " XOF"));
+        });
+      await pushNotif(
+        "Retrait avec pénalité",
+        "Retrait : -" + mt + " XOF sur " + data.nom + " - Pénalité : " + penalty + " XOF - Montant reçu : " + finalMt + " XOF"
+      );
+    } else {
+      await pushNotif(
+        "Retrait épargne",
+        "Retrait : -" + mt + " XOF sur " + data.nom + " - Montant reçu : " + finalMt + " XOF"
+      );
     }
-    pushNotif("Retrait épargne","Retrait " + mt + " XOF sur " + data.nom + " - Reçu " + finalMt + " XOF");
   })
   .then(() => {
     document.getElementById("rMont").value = "";
