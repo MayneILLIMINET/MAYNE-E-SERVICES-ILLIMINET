@@ -632,12 +632,11 @@ async function deposer() {
 
     // Écrire ensemble le nouveau montant et sa ligne d'historique. Ainsi, un dépôt
     // ne peut plus augmenter la collecte sans créer également son entrée d'historique.
+    // IMPORTANT : le vrai historique de cette page est bien ici :
+    // epargne/{uid}/{eid}/historique
+    // On écrit l'entrée dans le même nœud epargne que celui écouté par init().
     const histRef = epargneRef.child("historique").push();
-    const updates = {};
-    updates["epargne/" + uid + "/" + eid + "/montantCollecte"] = newCollecte;
-    updates["epargne/" + uid + "/" + eid + "/joursRestants"] = Math.round(newJours);
-    updates["epargne/" + uid + "/" + eid + "/prochainDepot"] = newProchain;
-    updates["epargne/" + uid + "/" + eid + "/historique/" + histRef.key] = {
+    const operation = {
       type: "depot",
       montant: mt,
       montantDepot: mt,
@@ -651,8 +650,13 @@ async function deposer() {
       frequence: current.frequence || data.frequence || ""
     };
 
-    etape = "enregistrement du dépôt et de son historique";
-    await db.ref().update(updates);
+    etape = "enregistrement dans epargne/uid/eid/historique et mise à jour de la collecte";
+    await epargneRef.update({
+      montantCollecte: newCollecte,
+      joursRestants: Math.round(newJours),
+      prochainDepot: newProchain,
+      ["historique/" + histRef.key]: operation
+    });
 
     // Le compte client est secondaire : son éventuel refus ne doit pas supprimer
     // ni masquer le dépôt déjà enregistré avec son historique.
