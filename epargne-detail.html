@@ -602,39 +602,87 @@ function showConfirm(t, cb) {
   document.getElementById("confirmOk").onclick = () => { closeM(); cb(); };
 }
 
-function deposer() {
-  const mt = Number(document.getElementById("dMont").value);
+async function deposer() {
+  const input = document.getElementById("dMont");
+  const mt = Number(input.value);
   if (!Number.isFinite(mt) || mt <= 0) return showAlert("Saisis un montant valide.");
-  const contrib = +data.montant || 1000;
+  if (!data || !uid || !eid) return showAlert("Les données de cette épargne ne sont pas encore chargées.");
+
+  const button = document.querySelector('#mDep button[onclick="deposer()"]');
+  if (button) { if (button.disabled) return; button.disabled = true; }
+  const oldLabel = button ? button.textContent : "";
+  if (button) button.textContent = "Enregistrement...";
+
+  const contrib = Number(data.montant) || 1000;
   const interval = getIntervalSec(data.frequence);
-  const collecteAvant = getCollecte();
-  const newCollecte = collecteAvant + mt;
-  const newJours = Math.max(0,(data.joursRestants ?? 0) - (mt / contrib) * (interval / 86400));
-  const newProchain = new Date(Date.now() + interval * 1000).toISOString();
   const now = new Date();
   const date_fr = now.toLocaleString("fr-FR");
+  let etape = "lecture de l'épargne";
 
-  db.ref("epargne/" + uid + "/" + eid).update({
-    montantCollecte:newCollecte,
-    joursRestants:Math.round(newJours),
-    prochainDepot:newProchain
-  })
-  .then(() => db.ref("clients/" + uid).once("value"))
-  .then(s => db.ref("clients/" + uid).update({solde_epargne:(+(s.val() || {}).solde_epargne || 0) + mt}))
-  .then(() => db.ref("epargne/" + uid + "/" + eid + "/historique").push({
-    type:"depot", montant:mt, montantDepot:mt, montantFinal:mt, penalite:0,
-    collecteAvant, collecteApres:newCollecte, timestamp:now.getTime(),
-    date_iso:now.toISOString(), date_fr, frequence:data.frequence
-  }))
-  .then(async () => {
-    await pushNotif("Dépôt épargne", "Dépôt : +" + mt + " XOF sur " + data.nom + " - " + data.frequence, date_fr);
-    document.getElementById("dMont").value = "";
+  try {
+    // Relire l'épargne pour ne pas calculer le nouveau total sur une valeur périmée.
+    const epargneRef = db.ref("epargne/" + uid + "/" + eid);
+    const epargneSnap = await epargneRef.once("value");
+    if (!epargneSnap.exists()) throw new Error("Épargne introuvable.");
+    const current = epargneSnap.val() || {};
+    const collecteAvant = Number(current.montantCollecte ?? current.montant ?? 0);
+    const newCollecte = collecteAvant + mt;
+    const newJours = Math.max(0, Number(current.joursRestants ?? 0) - (mt / contrib) * (interval / 86400));
+    const newProchain = new Date(Date.now() + interval * 1000).toISOString();
+
+    // Écrire ensemble le nouveau montant et sa ligne d'historique. Ainsi, un dépôt
+    // ne peut plus augmenter la collecte sans créer également son entrée d'historique.
+    const histRef = epargneRef.child("historique").push();
+    const updates = {};
+    updates["epargne/" + uid + "/" + eid + "/montantCollecte"] = newCollecte;
+    updates["epargne/" + uid + "/" + eid + "/joursRestants"] = Math.round(newJours);
+    updates["epargne/" + uid + "/" + eid + "/prochainDepot"] = newProchain;
+    updates["epargne/" + uid + "/" + eid + "/historique/" + histRef.key] = {
+      type: "depot",
+      montant: mt,
+      montantDepot: mt,
+      montantFinal: mt,
+      penalite: 0,
+      collecteAvant,
+      collecteApres: newCollecte,
+      timestamp: now.getTime(),
+      date_iso: now.toISOString(),
+      date_fr,
+      frequence: current.frequence || data.frequence || ""
+    };
+
+    etape = "enregistrement du dépôt et de son historique";
+    await db.ref().update(updates);
+
+    // Le compte client est secondaire : son éventuel refus ne doit pas supprimer
+    // ni masquer le dépôt déjà enregistré avec son historique.
+    let soldeClientMisAJour = true;
+    try {
+      etape = "mise à jour du solde épargne du client";
+      const clientRef = db.ref("clients/" + uid);
+      const clientSnap = await clientRef.once("value");
+      const soldeEpargne = Number((clientSnap.val() || {}).solde_epargne || 0);
+      await clientRef.update({solde_epargne: soldeEpargne + mt});
+    } catch (clientErr) {
+      soldeClientMisAJour = false;
+      console.error("Dépôt et historique enregistrés, mais solde client non mis à jour:", clientErr);
+    }
+
+    etape = "envoi des notifications";
+    await pushNotif("Dépôt épargne", "Dépôt : +" + mt.toLocaleString("fr-FR") + " XOF sur " + (current.nom || data.nom || "Épargne") + " - " + (current.frequence || data.frequence || ""), date_fr);
+
+    input.value = "";
     closeM();
-  })
-  .catch(err => {
-    console.error(err);
-    showAlert("Le dépôt n'a pas pu être enregistré. Vérifie ta connexion et réessaie.");
-  });
+    showAlert("Dépôt de +" + mt.toLocaleString("fr-FR") + " XOF enregistré le " + date_fr + "." +
+      (soldeClientMisAJour ? "" : " Attention : le solde épargne du compte client n'a pas pu être actualisé."));
+  } catch (err) {
+    console.error("Erreur dépôt à l'étape : " + etape, err);
+    const code = err && err.code ? err.code : "ERREUR";
+    const detail = err && err.message ? err.message : String(err || "Erreur inconnue");
+    showAlert("Dépôt non enregistré (" + code + "). Étape : " + etape + ". " + detail);
+  } finally {
+    if (button) { button.disabled = false; button.textContent = oldLabel || "Confirmer"; }
+  }
 }
 
 function retirer() {
