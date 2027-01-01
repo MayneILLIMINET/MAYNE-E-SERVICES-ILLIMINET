@@ -704,78 +704,80 @@ function retirer() {
 }
 
 async function doRetrait(mt, finalMt, penalty) {
-  const contrib = +data.montant || 1000;
+  const contrib = Number(data.montant) || 1000;
   const interval = getIntervalSec(data.frequence);
-  const collecteAvant = getCollecte();
-  const newCollecte = Math.max(0, collecteAvant - mt);
-  const newJours = Number(data.joursRestants || 0) + (mt / contrib) * (interval / 86400);
   const now = new Date();
   const date_fr = now.toLocaleString("fr-FR");
-  let etape = "lecture du compte client";
-
+  let etape = "lecture de l'épargne";
+  const button = document.querySelector('#mRet button[onclick="retirer()"]');
+  if (button) { if (button.disabled) return; button.disabled = true; }
   try {
-    // Lire le solde actuel avant de préparer une écriture atomique.
-    const clientSnap = await db.ref("clients/" + uid).once("value");
-    const client = clientSnap.val() || {};
-    const soldeActuel = Number(client.solde || 0);
-    const epargneActuelle = Number(client.solde_epargne || 0);
-    const nouveauSolde = soldeActuel + finalMt;
-    const nouvelleEpargne = Math.max(0, epargneActuelle - mt);
+    const epargneRef = db.ref("epargne/" + uid + "/" + eid);
+    const epargneSnap = await epargneRef.once("value");
+    if (!epargneSnap.exists()) throw new Error("Épargne introuvable.");
+    const current = epargneSnap.val() || {};
+    const collecteAvant = Number(current.montantCollecte ?? current.montant ?? 0);
+    if (mt > collecteAvant) throw new Error("Solde d'épargne insuffisant.");
+    const newCollecte = Math.max(0, collecteAvant - mt);
+    const newJours = Number(current.joursRestants || 0) + (mt / contrib) * (interval / 86400);
 
-    // Toutes les écritures principales sont regroupées : soit retrait + portefeuille +
-    // historique sont enregistrés ensemble, soit aucune de ces écritures ne l'est.
-    const histRef = db.ref("epargne/" + uid + "/" + eid + "/historique").push();
-    const updates = {};
-    updates["epargne/" + uid + "/" + eid + "/montantCollecte"] = newCollecte;
-    updates["epargne/" + uid + "/" + eid + "/joursRestants"] = Math.round(newJours);
-    updates["clients/" + uid + "/solde"] = nouveauSolde;
-    updates["clients/" + uid + "/solde_epargne"] = nouvelleEpargne;
-    updates["epargne/" + uid + "/" + eid + "/historique/" + histRef.key] = {
-      type: "retrait",
-      montant: mt,
-      montantRetire: mt,
-      montantFinal: finalMt,
-      penalite: penalty,
-      collecteAvant,
-      collecteApres: newCollecte,
-      timestamp: now.getTime(),
-      date_iso: now.toISOString(),
-      date_fr,
-      frequence: data.frequence
+    // L'historique et la collecte sont écrits ensemble sous epargne/{uid}/{eid}.
+    // On n'inclut pas clients/{uid} ici : les règles actuelles refusent cette branche.
+    const histRef = epargneRef.child("historique").push();
+    const updates = {
+      montantCollecte: newCollecte,
+      joursRestants: Math.round(newJours)
     };
+    updates["historique/" + histRef.key] = {
+      type: "retrait", montant: mt, montantRetire: mt, montantFinal: finalMt,
+      penalite: penalty, collecteAvant, collecteApres: newCollecte,
+      timestamp: now.getTime(), date_iso: now.toISOString(), date_fr,
+      frequence: current.frequence || data.frequence || ""
+    };
+    etape = "enregistrement du retrait et de son historique";
+    await epargneRef.update(updates);
 
-    etape = "enregistrement du retrait, du solde et de l'historique";
-    await db.ref().update(updates);
+    // Le portefeuille est secondaire : son refus ne bloque plus la ligne d'historique.
+    let portefeuilleMisAJour = true;
+    try {
+      etape = "mise à jour du portefeuille client";
+      const clientRef = db.ref("clients/" + uid);
+      const clientSnap = await clientRef.once("value");
+      const client = clientSnap.val() || {};
+      await clientRef.update({
+        solde: Number(client.solde || 0) + finalMt,
+        solde_epargne: Math.max(0, Number(client.solde_epargne || 0) - mt)
+      });
+    } catch (clientErr) {
+      portefeuilleMisAJour = false;
+      console.error("Retrait et historique enregistrés, mais portefeuille refusé par Firebase:", clientErr);
+    }
 
-    // La récompense administrateur est secondaire : un refus sur ce champ ne doit
-    // jamais annuler ni faire apparaître comme échoué un retrait déjà enregistré.
     if (penalty > 0) {
       try {
-        etape = "mise à jour de la récompense administrateur";
-        await db.ref("clients/" + ADMIN_UID + "/recompense").transaction(current =>
-          (Number(current) || 0) + penalty
-        );
+        await db.ref("clients/" + ADMIN_UID + "/recompense").transaction(v => (Number(v) || 0) + penalty);
       } catch (adminErr) {
-        console.error("Retrait enregistré, mais récompense admin non mise à jour:", adminErr);
+        console.error("Retrait enregistré, récompense administrateur non mise à jour:", adminErr);
       }
     }
 
-    etape = "envoi des notifications";
     const notifTitre = penalty > 0 ? "Retrait avec pénalité" : "Retrait épargne";
-    const notifMessage = "Retrait : -" + mt + " XOF sur " + data.nom +
-      (penalty > 0 ? " - Pénalité : " + penalty + " XOF" : "") +
-      " - Montant reçu : " + finalMt + " XOF";
+    const notifMessage = "Retrait : -" + mt.toLocaleString("fr-FR") + " XOF sur " + (current.nom || data.nom || "Épargne") +
+      (penalty > 0 ? " - Pénalité : " + penalty.toLocaleString("fr-FR") + " XOF" : "") +
+      " - Montant reçu : " + finalMt.toLocaleString("fr-FR") + " XOF";
     await pushNotif(notifTitre, notifMessage, date_fr);
 
     document.getElementById("rMont").value = "";
     closeM();
-    showAlert("Retrait de " + mt.toLocaleString("fr-FR") + " XOF enregistré. " +
-      "Montant crédité : " + finalMt.toLocaleString("fr-FR") + " XOF.");
+    showAlert("Retrait de -" + mt.toLocaleString("fr-FR") + " XOF enregistré le " + date_fr + ". Montant reçu : " + finalMt.toLocaleString("fr-FR") + " XOF." +
+      (portefeuilleMisAJour ? "" : " Attention : l'historique et la collecte sont enregistrés, mais Firebase a refusé la mise à jour du portefeuille client. Il faut autoriser cette opération dans les règles."));
   } catch (err) {
     console.error("Erreur retrait à l'étape : " + etape, err);
     const code = err && err.code ? err.code : "ERREUR";
     const detail = err && err.message ? err.message : String(err || "Erreur inconnue");
     showAlert("Retrait non enregistré (" + code + "). Étape : " + etape + ". " + detail);
+  } finally {
+    if (button) button.disabled = false;
   }
 }
 
