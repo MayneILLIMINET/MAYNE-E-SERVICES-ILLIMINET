@@ -73,7 +73,7 @@ body{background:var(--bg);display:flex;justify-content:center;color:var(--text)}
 .modal.show{display:flex}
 .sheet{background:var(--card);color:var(--text);width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:18px;max-height:92vh;overflow:auto}
 .input{width:100%;padding:13px;border:1px solid var(--border);border-radius:12px;margin:6px 0;background:var(--bg);color:var(--text)}
-.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:var(--nav);border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(5,1fr);padding:8px 4px calc(8px + env(safe-area-inset-bottom));z-index:100}
+.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:var(--nav);border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(5,1fr);padding:8px 4px calc(8px + env(safe-area-inset-bottom));z-index:15}
 .nav-item{background:none;border:none;color:var(--muted);cursor:pointer;text-align:center;font-size:9px;font-weight:800;padding:4px 2px}
 .nav-item.active{color:#ff5000}
 .nav-item .ico{font-size:20px;display:block}
@@ -573,8 +573,11 @@ function toggle() {
 function syncBottomNav() {
   const nav = document.querySelector(".bottom-nav");
   if (!nav) return;
-  // Le pied de page disparaît dès qu'une fenêtre (dépôt/retrait/confirmation/alerte) est ouverte.
-  nav.style.display = document.querySelector(".modal.show") ? "none" : "grid";
+  // Masquer le pied de page pendant le dépôt, le retrait et leur confirmation.
+  const transactionModalOpen = ["mDep", "mRet", "mConfirm"].some(id =>
+    document.getElementById(id)?.classList.contains("show")
+  );
+  nav.style.display = transactionModalOpen ? "none" : "grid";
 }
 function openDep() {
   document.getElementById("mDep").classList.add("show");
