@@ -183,14 +183,18 @@ async function pushJS(destId, titre, message) {
     console.error("Envoi notification OneSignal impossible:", e);
   }
 }
-async function pushNotif(titre, msg) {
-  const dateStr = new Date().toLocaleString("fr-FR");
-  // Même circuit de notification pour les dépôts et les retraits : client + administrateur.
+async function pushNotif(titre, msg, dateOperation = new Date()) {
+  const dateStr = typeof dateOperation === "string"
+    ? dateOperation
+    : new Date(dateOperation).toLocaleString("fr-FR");
+  // Le même message complet (montant + date) est envoyé par OneSignal et enregistré
+  // dans le centre de notifications, pour le dépôt comme pour le retrait.
+  const messageDate = msg + " | Date : " + dateStr;
   const tasks = [
-    pushJS(uid, titre, msg),
-    pushJS(ADMIN_UID, titre, msg + " - Client:" + uid),
-    db.ref("notifications/" + uid).push({titre, message:msg, date:dateStr}),
-    db.ref("notifications/" + ADMIN_UID).push({titre, message:msg + " - " + uid, date:dateStr})
+    pushJS(uid, titre, messageDate),
+    pushJS(ADMIN_UID, titre, messageDate + " - Client : " + uid),
+    db.ref("notifications/" + uid).push({titre, message:messageDate, date:dateStr}),
+    db.ref("notifications/" + ADMIN_UID).push({titre, message:messageDate + " - " + uid, date:dateStr})
   ];
   // Une panne de notification ne doit pas annuler une opération financière déjà enregistrée.
   await Promise.allSettled(tasks);
@@ -359,7 +363,7 @@ function renderHist(list) {
       <div class="hist-item">
         <div>
           <span class="badge ${isDepot ? "badge-depot" : "badge-retrait"}">${isDepot ? "DÉPÔT" : "RETRAIT"}</span>
-          <br><small style="color:var(--muted)">${escapeHtml(it.date_fr || "")}</small>
+          <br><small style="color:var(--muted)">${escapeHtml(it.date_fr || (it.date_iso ? new Date(it.date_iso).toLocaleString("fr-FR") : (it.timestamp ? new Date(Number(it.timestamp)).toLocaleString("fr-FR") : "Date inconnue")))}</small>
           ${penalite > 0 ? `<br><small style="color:#e74c3c">Pénalité : ${penalite.toLocaleString("fr-FR")} XOF</small>` : ""}
         </div>
         <div style="text-align:right;min-width:130px">
@@ -497,7 +501,37 @@ function exporterPDF() {
     doc.text("Mayne • " + new Date().toLocaleDateString("fr-FR"),14,287);
 
     const safeName = nom.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-zA-Z0-9_-]+/g,"_").slice(0,40) || "epargne";
-    doc.save("Mayne_Releve_" + safeName + "_" + new Date().toISOString().slice(0,10) + ".pdf");
+    const pdfFileName = "Mayne_Releve_" + safeName + "_" + new Date().toISOString().slice(0,10) + ".pdf";
+
+    // Dans Kodular, le WebViewer ne déclenche pas toujours le téléchargement Blob
+    // de jsPDF. On transmet donc le PDF en Base64 via WebViewString au bloc Kodular.
+    // Dans Chrome / navigateur classique, on conserve le téléchargement habituel.
+    if (window.Kodular && typeof window.Kodular.setWebViewString === "function") {
+      const dataUri = doc.output("datauristring");
+      const base64 = dataUri.substring(dataUri.indexOf(",") + 1);
+      const payload = JSON.stringify({
+        action: "MAYNE_SAVE_PDF",
+        filename: pdfFileName,
+        mimeType: "application/pdf",
+        base64: base64
+      });
+      window.Kodular.setWebViewString(payload);
+      showAlert("Le relevé PDF a été transmis à Kodular. L'application doit maintenant enregistrer le fichier reçu.");
+    } else if (window.AppInventor && typeof window.AppInventor.setWebViewString === "function") {
+      // Compatibilité avec les WebViewer basés sur MIT App Inventor.
+      const dataUri = doc.output("datauristring");
+      const base64 = dataUri.substring(dataUri.indexOf(",") + 1);
+      const payload = JSON.stringify({
+        action: "MAYNE_SAVE_PDF",
+        filename: pdfFileName,
+        mimeType: "application/pdf",
+        base64: base64
+      });
+      window.AppInventor.setWebViewString(payload);
+      showAlert("Le relevé PDF a été transmis à l'application. Termine l'enregistrement avec le bloc de réception PDF.");
+    } else {
+      doc.save(pdfFileName);
+    }
   } catch (err) {
     console.error("Erreur export PDF:", err);
     showAlert("Impossible de générer le PDF. Réessaie après avoir vérifié ta connexion.");
@@ -536,18 +570,35 @@ function toggle() {
   vis = !vis;
   document.getElementById("collecte").textContent = vis ? formatXof(getCollecte()) : "••••••";
 }
-function openDep() { document.getElementById("mDep").classList.add("show"); }
-function openRet() { document.getElementById("mRet").classList.add("show"); }
-function closeM() { document.querySelectorAll(".modal").forEach(m => m.classList.remove("show")); }
+function syncBottomNav() {
+  const nav = document.querySelector(".bottom-nav");
+  if (!nav) return;
+  // Le pied de page disparaît dès qu'une fenêtre (dépôt/retrait/confirmation/alerte) est ouverte.
+  nav.style.display = document.querySelector(".modal.show") ? "none" : "grid";
+}
+function openDep() {
+  document.getElementById("mDep").classList.add("show");
+  syncBottomNav();
+}
+function openRet() {
+  document.getElementById("mRet").classList.add("show");
+  syncBottomNav();
+}
+function closeM() {
+  document.querySelectorAll(".modal").forEach(m => m.classList.remove("show"));
+  syncBottomNav();
+}
 function showAlert(t) {
   closeM();
   document.getElementById("alertTxt").textContent = t;
   document.getElementById("mAlert").classList.add("show");
+  syncBottomNav();
 }
 function showConfirm(t, cb) {
   closeM();
   document.getElementById("confirmTxt").textContent = t;
   document.getElementById("mConfirm").classList.add("show");
+  syncBottomNav();
   document.getElementById("confirmOk").onclick = () => { closeM(); cb(); };
 }
 
@@ -576,7 +627,7 @@ function deposer() {
     date_iso:now.toISOString(), date_fr, frequence:data.frequence
   }))
   .then(async () => {
-    await pushNotif("Dépôt épargne", "Dépôt : +" + mt + " XOF sur " + data.nom + " - " + data.frequence);
+    await pushNotif("Dépôt épargne", "Dépôt : +" + mt + " XOF sur " + data.nom + " - " + data.frequence, date_fr);
     document.getElementById("dMont").value = "";
     closeM();
   })
@@ -666,7 +717,7 @@ async function doRetrait(mt, finalMt, penalty) {
     const notifMessage = "Retrait : -" + mt + " XOF sur " + data.nom +
       (penalty > 0 ? " - Pénalité : " + penalty + " XOF" : "") +
       " - Montant reçu : " + finalMt + " XOF";
-    await pushNotif(notifTitre, notifMessage);
+    await pushNotif(notifTitre, notifMessage, date_fr);
 
     document.getElementById("rMont").value = "";
     closeM();
@@ -679,6 +730,9 @@ async function doRetrait(mt, finalMt, penalty) {
     showAlert("Retrait non enregistré (" + code + "). Étape : " + etape + ". " + detail);
   }
 }
+
+// Etat initial du pied de page.
+syncBottomNav();
 
 firebase.auth().onAuthStateChanged(user => {
   if (user) init();
