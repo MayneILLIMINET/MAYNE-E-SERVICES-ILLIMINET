@@ -258,6 +258,7 @@ async function exporterPDF(){
     const totalDepot=depots.reduce((s,x)=>s+Number(x.montant||0),0);
     const totalRetrait=retraits.reduce((s,x)=>s+Number(x.montant||0),0);
     const totalPenalites=retraits.reduce((s,x)=>s+Number(x.penalite||0),0);
+
     doc.setFillColor(255,80,0); doc.rect(0,0,pageW,39,'F');
     doc.setTextColor(255,255,255); doc.setFont('helvetica','bold'); doc.setFontSize(21);
     doc.text('MAYNE',14,17);
@@ -265,25 +266,52 @@ async function exporterPDF(){
     doc.text("RELEVE D'EPARGNE",14,26);
     doc.setFontSize(8);
     doc.text('Genere le '+new Date().toLocaleString('fr-FR'),pageW-14,26,{align:'right'});
-    doc.setTextColor(35,35,35); doc.setFont('helvetica','bold'); doc.setFontSize(15);
-    doc.text(nom,14,52);
+
+    /* CARTE D'EPARGNE DANS LE RECU */
+    const cardX=14, cardY=46, cardW=pageW-28, cardH=42;
+    doc.setFillColor(255,80,0);
+    doc.roundedRect(cardX,cardY,cardW,cardH,5,5,'F');
+    doc.setFillColor(255,140,0);
+    doc.roundedRect(cardX+cardW/2,cardY,cardW/2,cardH,5,5,'F');
+    doc.setFillColor(255,80,0);
+    doc.rect(cardX,cardY,cardW/2,cardH,'F');
+
+    doc.setTextColor(255,255,255);
+    doc.setFont('helvetica','bold'); doc.setFontSize(13);
+    doc.text(nom,cardX+6,cardY+9);
+    doc.setFont('helvetica','normal'); doc.setFontSize(8);
+    doc.text('Montant collecte',cardX+6,cardY+16);
+    doc.setFont('helvetica','bold'); doc.setFontSize(20);
+    doc.text(fmt(getCollecte())+' XOF',cardX+6,cardY+25);
+
+    doc.setDrawColor(255,255,255);
+    doc.setLineWidth(0.2);
+    doc.line(cardX+6,cardY+29,cardX+cardW-6,cardY+29);
+
+    const jr=Math.round(data.joursRestants??0);
+    doc.setFont('helvetica','normal'); doc.setFontSize(7);
+    doc.text('Jours restants',cardX+6,cardY+34);
+    doc.text('Echeance',cardX+cardW/2+4,cardY+34);
+    doc.setFont('helvetica','bold'); doc.setFontSize(11);
+    doc.text(String(Math.abs(jr))+(jr<0?' (en retard)':''),cardX+6,cardY+40);
+    doc.text(String(data.echeance||'-'),cardX+cardW/2+4,cardY+40);
+
+    doc.setTextColor(35,35,35);
     doc.setFont('helvetica','normal'); doc.setFontSize(9);
-    doc.text('Frequence : '+(data.frequence||'Par mois'),14,60);
-    doc.text('Contribution : '+fmt(+data.montant||2000)+' XOF',14,66);
-    doc.text('Echeance : '+(data.echeance||'Non renseignee'),14,72);
-    doc.setFillColor(247,247,247); doc.roundedRect(14,80,pageW-28,25,3,3,'F');
+    doc.text('Frequence : '+(data.frequence||'Par mois')+'    Contribution : '+fmt(+data.montant||2000)+' XOF',14,96);
+
+    doc.setFillColor(247,247,247); doc.roundedRect(14,101,pageW-28,20,3,3,'F');
     doc.setFontSize(8); doc.setTextColor(100,100,100);
-    doc.text('COLLECTE ACTUELLE',19,89);
-    doc.text('TOTAL DEPOTS',pageW/2+2,89);
-    doc.text('TOTAL RETRAITS',pageW-51,89);
-    doc.setFont('helvetica','bold'); doc.setFontSize(14); doc.setTextColor(230,81,0);
-    doc.text(fmt(getCollecte())+' XOF',19,99);
-    doc.setFontSize(10); doc.setTextColor(27,138,42);
-    doc.text(fmt(totalDepot)+' XOF',pageW/2+2,99);
+    doc.text('TOTAL DEPOTS',19,109);
+    doc.text('TOTAL RETRAITS',pageW/2+4,109);
+    doc.setFont('helvetica','bold'); doc.setFontSize(11); doc.setTextColor(27,138,42);
+    doc.text('+'+fmt(totalDepot)+' XOF',19,117);
     doc.setTextColor(192,57,43);
-    doc.text(fmt(totalRetrait)+' XOF',pageW-51,99);
+    doc.text('-'+fmt(totalRetrait)+' XOF',pageW/2+4,117);
+
     doc.setTextColor(45,45,45); doc.setFontSize(11);
-    doc.text('DETAIL DES OPERATIONS',14,117);
+    doc.text('DETAIL DES OPERATIONS',14,131);
+
     const rows=historiqueActuel.map(it=>{
       const isDepot=it.type==='depot';
       return [it.date_fr||'-', isDepot?'DEPOT':'RETRAIT',
@@ -292,8 +320,9 @@ async function exporterPDF(){
         fmt(it.penalite||0)+' XOF',
         fmt(it.collecteApres||0)+' XOF'];
     });
+
     doc.autoTable({
-      startY:122,
+      startY:136,
       head:[['Date','Operation','Montant','Recu','Penalite','Solde apres']],
       body:rows.length?rows:[['-','Aucune operation','-','-','-','-']],
       theme:'striped',
@@ -301,12 +330,14 @@ async function exporterPDF(){
       headStyles:{fillColor:[38,59,99],textColor:[255,255,255],fontStyle:'bold'},
       margin:{left:14,right:14}
     });
-    let y=(doc.lastAutoTable?doc.lastAutoTable.finalY:132)+10;
+
+    let y=(doc.lastAutoTable?doc.lastAutoTable.finalY:140)+10;
     if(y>265){doc.addPage();y=22;}
     doc.setFont('helvetica','bold'); doc.setFontSize(9); doc.setTextColor(45,45,45);
     doc.text('Total des penalites : '+fmt(totalPenalites)+' XOF',14,y);
     doc.setFont('helvetica','normal'); doc.setFontSize(7); doc.setTextColor(120,120,120);
     doc.text('Releve genere automatiquement par Mayne.',14,y+8);
+
     const safeName=nom.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9_-]+/g,'_').slice(0,40)||'epargne';
     const fileName='Mayne_Releve_'+safeName+'_'+new Date().toISOString().slice(0,10)+'.pdf';
     await savePDF(doc,fileName);
