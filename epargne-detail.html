@@ -267,50 +267,83 @@ async function exporterPDF(){
     doc.setFontSize(8);
     doc.text('Genere le '+new Date().toLocaleString('fr-FR'),pageW-14,26,{align:'right'});
 
-    /* CARTE D'EPARGNE DANS LE RECU */
-    const cardX=14, cardY=46, cardW=pageW-28, cardH=42;
-    doc.setFillColor(255,80,0);
-    doc.roundedRect(cardX,cardY,cardW,cardH,5,5,'F');
-    doc.setFillColor(255,140,0);
-    doc.roundedRect(cardX+cardW/2,cardY,cardW/2,cardH,5,5,'F');
-    doc.setFillColor(255,80,0);
-    doc.rect(cardX,cardY,cardW/2,cardH,'F');
-
-    doc.setTextColor(255,255,255);
-    doc.setFont('helvetica','bold'); doc.setFontSize(13);
-    doc.text(nom,cardX+6,cardY+9);
-    doc.setFont('helvetica','normal'); doc.setFontSize(8);
-    doc.text('Montant collecte',cardX+6,cardY+16);
-    doc.setFont('helvetica','bold'); doc.setFontSize(20);
-    doc.text(fmt(getCollecte())+' XOF',cardX+6,cardY+25);
-
-    doc.setDrawColor(255,255,255);
-    doc.setLineWidth(0.2);
-    doc.line(cardX+6,cardY+29,cardX+cardW-6,cardY+29);
-
-    const jr=Math.round(data.joursRestants??0);
-    doc.setFont('helvetica','normal'); doc.setFontSize(7);
-    doc.text('Jours restants',cardX+6,cardY+34);
-    doc.text('Echeance',cardX+cardW/2+4,cardY+34);
-    doc.setFont('helvetica','bold'); doc.setFontSize(11);
-    doc.text(String(Math.abs(jr))+(jr<0?' (en retard)':''),cardX+6,cardY+40);
-    doc.text(String(data.echeance||'-'),cardX+cardW/2+4,cardY+40);
-
-    doc.setTextColor(35,35,35);
+    doc.setTextColor(35,35,35); doc.setFont('helvetica','bold'); doc.setFontSize(15);
+    doc.text(nom,14,52);
     doc.setFont('helvetica','normal'); doc.setFontSize(9);
-    doc.text('Frequence : '+(data.frequence||'Par mois')+'    Contribution : '+fmt(+data.montant||2000)+' XOF',14,96);
+    doc.text('Frequence : '+(data.frequence||'Par mois')+'    Contribution : '+fmt(+data.montant||2000)+' XOF',14,60);
+    doc.text('Collecte actuelle : '+fmt(getCollecte())+' XOF    Echeance : '+(data.echeance||'-'),14,66);
 
-    doc.setFillColor(247,247,247); doc.roundedRect(14,101,pageW-28,20,3,3,'F');
+    doc.setFillColor(247,247,247); doc.roundedRect(14,71,pageW-28,20,3,3,'F');
     doc.setFontSize(8); doc.setTextColor(100,100,100);
-    doc.text('TOTAL DEPOTS',19,109);
-    doc.text('TOTAL RETRAITS',pageW/2+4,109);
+    doc.text('TOTAL DEPOTS',19,79);
+    doc.text('TOTAL RETRAITS',pageW/2+4,79);
     doc.setFont('helvetica','bold'); doc.setFontSize(11); doc.setTextColor(27,138,42);
-    doc.text('+'+fmt(totalDepot)+' XOF',19,117);
+    doc.text('+'+fmt(totalDepot)+' XOF',19,87);
     doc.setTextColor(192,57,43);
-    doc.text('-'+fmt(totalRetrait)+' XOF',pageW/2+4,117);
+    doc.text('-'+fmt(totalRetrait)+' XOF',pageW/2+4,87);
 
+    /* CARTE DES TOURS : VERT = PAYE, ORANGE = A VENIR */
+    if(!cycles.length) buildCycles();
+    let yPos=99;
+    doc.setTextColor(45,45,45); doc.setFont('helvetica','bold'); doc.setFontSize(11);
+    doc.text('TOURS - 31 JOURS',14,yPos);
+    yPos+=4;
+
+    const cellGap=2;
+    const cellW=(pageW-28-cellGap*6)/7;
+    const cellH=13;
+
+    cycles.forEach(cyc=>{
+      const hauteurCycle=16+5*(cellH+cellGap)+4;
+      if(yPos+hauteurCycle>282){ doc.addPage(); yPos=16; }
+
+      doc.setFillColor(26,26,26);
+      doc.roundedRect(14,yPos,pageW-28,hauteurCycle,4,4,'F');
+
+      doc.setTextColor(255,255,255); doc.setFont('helvetica','bold'); doc.setFontSize(11);
+      doc.text('Cycle '+cyc.cycle,pageW/2,yPos+7,{align:'center'});
+      doc.setFont('helvetica','normal'); doc.setFontSize(7); doc.setTextColor(180,180,180);
+      doc.text('Cycle '+cyc.cycle+' / '+cyc.totalCycles+' - '+cyc.jours.length+' jour(s) ce cycle',pageW/2,yPos+11,{align:'center'});
+
+      const payesCycle=cyc.jours.filter(t=>t.paye).length;
+      doc.setFillColor(60,60,60);
+      doc.roundedRect(19,yPos+13,pageW-38,1.6,0.8,0.8,'F');
+      doc.setFillColor(255,80,0);
+      if(cyc.jours.length) doc.roundedRect(19,yPos+13,(pageW-38)*payesCycle/cyc.jours.length,1.6,0.8,0.8,'F');
+
+      let gy=yPos+17;
+      for(let j=1;j<=31;j++){
+        const col=(j-1)%7;
+        const row=Math.floor((j-1)/7);
+        const x=19+col*(cellW+cellGap);
+        const yy=gy+row*(cellH+cellGap);
+        const tour=cyc.jours.find(t=>t.jour===j);
+        if(!tour) continue;
+        if(tour.paye) doc.setFillColor(27,138,42);
+        else doc.setFillColor(255,80,0);
+        doc.roundedRect(x,yy,cellW,cellH,3,3,'F');
+        doc.setTextColor(255,255,255);
+        doc.setFont('helvetica','bold'); doc.setFontSize(10);
+        doc.text(String(j),x+cellW/2,yy+5.5,{align:'center'});
+        doc.setFontSize(5);
+        doc.text(tour.paye?'PAYE':'TOUR '+tour.tourNum,x+cellW/2,yy+10,{align:'center'});
+      }
+      yPos+=hauteurCycle+6;
+    });
+
+    if(yPos>272){ doc.addPage(); yPos=16; }
+    doc.setFillColor(27,138,42); doc.roundedRect(14,yPos,8,5,2,2,'F');
+    doc.setTextColor(45,45,45); doc.setFont('helvetica','bold'); doc.setFontSize(8);
+    doc.text('Paye',24,yPos+4);
+    doc.setFillColor(255,80,0); doc.roundedRect(42,yPos,8,5,2,2,'F');
+    doc.setTextColor(45,45,45);
+    doc.text('A venir',52,yPos+4);
+    yPos+=12;
+
+    if(yPos>262){ doc.addPage(); yPos=16; }
     doc.setTextColor(45,45,45); doc.setFontSize(11);
-    doc.text('DETAIL DES OPERATIONS',14,131);
+    doc.text('DETAIL DES OPERATIONS',14,yPos);
+    const detailY=yPos+5;
 
     const rows=historiqueActuel.map(it=>{
       const isDepot=it.type==='depot';
@@ -322,7 +355,7 @@ async function exporterPDF(){
     });
 
     doc.autoTable({
-      startY:136,
+      startY:detailY,
       head:[['Date','Operation','Montant','Recu','Penalite','Solde apres']],
       body:rows.length?rows:[['-','Aucune operation','-','-','-','-']],
       theme:'striped',
@@ -331,7 +364,7 @@ async function exporterPDF(){
       margin:{left:14,right:14}
     });
 
-    let y=(doc.lastAutoTable?doc.lastAutoTable.finalY:140)+10;
+    let y=(doc.lastAutoTable?doc.lastAutoTable.finalY:detailY)+10;
     if(y>265){doc.addPage();y=22;}
     doc.setFont('helvetica','bold'); doc.setFontSize(9); doc.setTextColor(45,45,45);
     doc.text('Total des penalites : '+fmt(totalPenalites)+' XOF',14,y);
@@ -412,7 +445,6 @@ function deposer(){
 }
 function retirer(){const mt=Number(document.getElementById('rMont').value);if(!mt)return showAlert('Montant');if(mt>getCollecte())return showAlert('Insuffisant');let penalty=0,finalMt=mt;if(data.bloque){const p=(data.echeance||'').split('/');const fin=p.length===3?new Date(p[2]+'-'+p[1]+'-'+p[0]):null;if(fin&&fin>new Date()){penalty=Math.round(mt*0.05);finalMt=mt-penalty;return showConfirm('Bloquée: pénalité 5% = '+fmt(penalty)+'F. Tu recevras '+fmt(finalMt)+'F',()=>doRetrait(mt,finalMt,penalty));}}doRetrait(mt,finalMt,penalty);}
 
-/* RETRAIT CORRIGE : collecte + solde + historique en une seule ecriture */
 async function doRetrait(mt,finalMt,penalty){
   const contrib=+data.montant||1000;
   const interval=getIntervalSec(data.frequence);
