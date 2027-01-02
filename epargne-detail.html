@@ -258,7 +258,6 @@ async function exporterPDF(){
     const totalDepot=depots.reduce((s,x)=>s+Number(x.montant||0),0);
     const totalRetrait=retraits.reduce((s,x)=>s+Number(x.montant||0),0);
     const totalPenalites=retraits.reduce((s,x)=>s+Number(x.penalite||0),0);
-
     doc.setFillColor(255,80,0); doc.rect(0,0,pageW,39,'F');
     doc.setTextColor(255,255,255); doc.setFont('helvetica','bold'); doc.setFontSize(21);
     doc.text('MAYNE',14,17);
@@ -266,14 +265,12 @@ async function exporterPDF(){
     doc.text("RELEVE D'EPARGNE",14,26);
     doc.setFontSize(8);
     doc.text('Genere le '+new Date().toLocaleString('fr-FR'),pageW-14,26,{align:'right'});
-
     doc.setTextColor(35,35,35); doc.setFont('helvetica','bold'); doc.setFontSize(15);
     doc.text(nom,14,52);
     doc.setFont('helvetica','normal'); doc.setFontSize(9);
     doc.text('Frequence : '+(data.frequence||'Par mois'),14,60);
     doc.text('Contribution : '+fmt(+data.montant||2000)+' XOF',14,66);
     doc.text('Echeance : '+(data.echeance||'Non renseignee'),14,72);
-
     doc.setFillColor(247,247,247); doc.roundedRect(14,80,pageW-28,25,3,3,'F');
     doc.setFontSize(8); doc.setTextColor(100,100,100);
     doc.text('COLLECTE ACTUELLE',19,89);
@@ -285,10 +282,8 @@ async function exporterPDF(){
     doc.text(fmt(totalDepot)+' XOF',pageW/2+2,99);
     doc.setTextColor(192,57,43);
     doc.text(fmt(totalRetrait)+' XOF',pageW-51,99);
-
     doc.setTextColor(45,45,45); doc.setFontSize(11);
     doc.text('DETAIL DES OPERATIONS',14,117);
-
     const rows=historiqueActuel.map(it=>{
       const isDepot=it.type==='depot';
       return [it.date_fr||'-', isDepot?'DEPOT':'RETRAIT',
@@ -297,7 +292,6 @@ async function exporterPDF(){
         fmt(it.penalite||0)+' XOF',
         fmt(it.collecteApres||0)+' XOF'];
     });
-
     doc.autoTable({
       startY:122,
       head:[['Date','Operation','Montant','Recu','Penalite','Solde apres']],
@@ -307,14 +301,12 @@ async function exporterPDF(){
       headStyles:{fillColor:[38,59,99],textColor:[255,255,255],fontStyle:'bold'},
       margin:{left:14,right:14}
     });
-
     let y=(doc.lastAutoTable?doc.lastAutoTable.finalY:132)+10;
     if(y>265){doc.addPage();y=22;}
     doc.setFont('helvetica','bold'); doc.setFontSize(9); doc.setTextColor(45,45,45);
     doc.text('Total des penalites : '+fmt(totalPenalites)+' XOF',14,y);
     doc.setFont('helvetica','normal'); doc.setFontSize(7); doc.setTextColor(120,120,120);
     doc.text('Releve genere automatiquement par Mayne.',14,y+8);
-
     const safeName=nom.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9_-]+/g,'_').slice(0,40)||'epargne';
     const fileName='Mayne_Releve_'+safeName+'_'+new Date().toISOString().slice(0,10)+'.pdf';
     await savePDF(doc,fileName);
@@ -329,12 +321,10 @@ async function exporterPDF(){
 async function savePDF(doc,fileName){
   const dansKodular=!!(window.AppInventor && window.AppInventor.setWebViewString);
   if(!dansKodular){ doc.save(fileName); return; }
-
   const form=new FormData();
   form.append('file',doc.output('blob'),fileName);
   form.append('upload_preset',CLOUDINARY_PRESET_IMAGE);
   form.append('folder','files/releves');
-
   const res=await fetch('https://api.cloudinary.com/v1_1/'+CLOUDINARY_CLOUD_NAME+'/auto/upload',{method:'POST',body:form});
   const json=await res.json();
   if(!res.ok || !json.secure_url){
@@ -390,18 +380,45 @@ function deposer(){
  .then(()=>{pushNotif("Dépôt épargne","Dépôt de +"+fmt(mt)+" XOF sur "+data.nom+" le "+date_fr+". Nouvelle collecte : "+fmt(newCollecte)+" XOF");document.getElementById('dMont').value='';closeM();showAlert('Dépôt de '+fmt(mt)+' XOF enregistré le '+date_fr);});
 }
 function retirer(){const mt=Number(document.getElementById('rMont').value);if(!mt)return showAlert('Montant');if(mt>getCollecte())return showAlert('Insuffisant');let penalty=0,finalMt=mt;if(data.bloque){const p=(data.echeance||'').split('/');const fin=p.length===3?new Date(p[2]+'-'+p[1]+'-'+p[0]):null;if(fin&&fin>new Date()){penalty=Math.round(mt*0.05);finalMt=mt-penalty;return showConfirm('Bloquée: pénalité 5% = '+fmt(penalty)+'F. Tu recevras '+fmt(finalMt)+'F',()=>doRetrait(mt,finalMt,penalty));}}doRetrait(mt,finalMt,penalty);}
-function doRetrait(mt,finalMt,penalty){
-  const contrib=+data.montant||1000;const interval=getIntervalSec(data.frequence);
+
+/* RETRAIT CORRIGE : collecte + solde + historique en une seule ecriture */
+async function doRetrait(mt,finalMt,penalty){
+  const contrib=+data.montant||1000;
+  const interval=getIntervalSec(data.frequence);
   const collecteAvant=getCollecte();
-  const newCollecte=Math.max(0,collecteAvant-mt);const newJours=(data.joursRestants??0)+(mt/contrib)*(interval/86400);
+  const newCollecte=Math.max(0,collecteAvant-mt);
+  const newJours=(data.joursRestants??0)+(mt/contrib)*(interval/86400);
   const now=new Date(); const date_fr=now.toLocaleString('fr-FR');
-  db.ref('epargne/'+uid+'/'+eid).update({montantCollecte:newCollecte,joursRestants:Math.round(newJours)})
- .then(()=>db.ref('clients/'+uid).once('value')).then(s=>{const c=s.val()||{};return db.ref('clients/'+uid).update({solde:(+c.solde||0)+finalMt,solde_epargne:Math.max(0,(+c.solde_epargne||0)-mt)});})
- .then(()=>db.ref('epargne/'+uid+'/'+eid+'/historique').push({type:'retrait',montant:mt,montantFinal:finalMt,penalite:penalty,collecteAvant:collecteAvant,collecteApres:newCollecte,timestamp:now.getTime(),date_iso:now.toISOString(),date_fr:date_fr}))
- .then(()=>{
-    if(penalty>0){return db.ref('clients/'+ADMIN_UID).once('value').then(a=>{const ad=a.val()||{};return db.ref('clients/'+ADMIN_UID).update({recompense:(+ad.recompense||0)+penalty});}).then(()=>{pushNotif("Retrait avec pénalité","Retrait de -"+fmt(mt)+" XOF sur "+data.nom+" le "+date_fr+". Pénalité "+fmt(penalty)+"F. Reçu "+fmt(finalMt)+"F. Collecte restante : "+fmt(newCollecte)+" XOF");});}
-    else{pushNotif("Retrait épargne","Retrait de -"+fmt(mt)+" XOF sur "+data.nom+" le "+date_fr+". Reçu "+fmt(finalMt)+"F. Collecte restante : "+fmt(newCollecte)+" XOF");}
-  }).then(()=>{document.getElementById('rMont').value='';closeM();showAlert('Retrait de '+fmt(mt)+' XOF enregistré le '+date_fr+'. Reçu : '+fmt(finalMt)+' XOF');});
+  try{
+    const snap=await db.ref('clients/'+uid).once('value');
+    const c=snap.val()||{};
+    const histRef=db.ref('epargne/'+uid+'/'+eid+'/historique').push();
+    const updates={};
+    updates['epargne/'+uid+'/'+eid+'/montantCollecte']=newCollecte;
+    updates['epargne/'+uid+'/'+eid+'/joursRestants']=Math.round(newJours);
+    updates['clients/'+uid+'/solde']=(+c.solde||0)+finalMt;
+    updates['clients/'+uid+'/solde_epargne']=Math.max(0,(+c.solde_epargne||0)-mt);
+    updates['epargne/'+uid+'/'+eid+'/historique/'+histRef.key]={
+      type:'retrait', montant:mt, montantFinal:finalMt, penalite:penalty,
+      collecteAvant:collecteAvant, collecteApres:newCollecte,
+      timestamp:now.getTime(), date_iso:now.toISOString(), date_fr:date_fr
+    };
+    await db.ref().update(updates);
+
+    if(penalty>0){
+      try{ await db.ref('clients/'+ADMIN_UID+'/recompense').transaction(v=>(+v||0)+penalty); }
+      catch(e){ console.error('Récompense admin non mise à jour',e); }
+      pushNotif("Retrait avec pénalité","Retrait de -"+fmt(mt)+" XOF sur "+data.nom+" le "+date_fr+". Pénalité "+fmt(penalty)+"F. Reçu "+fmt(finalMt)+"F. Collecte restante : "+fmt(newCollecte)+" XOF");
+    }else{
+      pushNotif("Retrait épargne","Retrait de -"+fmt(mt)+" XOF sur "+data.nom+" le "+date_fr+". Reçu "+fmt(finalMt)+"F. Collecte restante : "+fmt(newCollecte)+" XOF");
+    }
+    document.getElementById('rMont').value='';
+    closeM();
+    showAlert('Retrait de '+fmt(mt)+' XOF enregistré le '+date_fr+'. Reçu : '+fmt(finalMt)+' XOF');
+  }catch(err){
+    console.error(err);
+    showAlert('Retrait NON enregistré : '+(err.message||err));
+  }
 }
 firebase.auth().onAuthStateChanged(function(user){if(user){init();}else{firebase.auth().signInAnonymously();}});
 </script>
